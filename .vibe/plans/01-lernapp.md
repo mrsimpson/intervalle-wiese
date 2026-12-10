@@ -60,6 +60,10 @@ Fach-Check der Musterseite (selbst, ohne Unteragent): Schritt = 1 oder 2 Halbtö
 Entscheidung nach dem Checkpoint der Musterseite (der Ersteller antwortete "ja, so den Rest bauen" und ließ die Frage zur Wiese offen): Die Wiese wird beides (guess): die gewonnenen Blüten bleiben auf dem Gerät erhalten und wachsen zu einer Wiese von oben (höchstens 90 Blüten, die ältesten fallen weg), und ein Knopf speichert die Wiese als Bild (PNG), das sich als Hintergrund nutzen lässt. Nach einer falschen Antwort bleibt "Weiter" (guess).
 Übungsmuster (Fach Musik hat keine eigene Referenz; nächstes: Fremdsprachen, Hören): Lernende erkennen (Muster "assign, name, recognise"): Sie hören zwei Töne und wählen das Intervall aus Dingen derselben Art. Die Töne kommen aus dem Browser; jede falsche Wahl hat einen Hinweis mit der Verwechslung (Gehörbildung statt Theorie). Singlevel: hören, singen, Tonhöhe vergleichen. Die Töne werden bei jeder Runde neu gezogen (Seed).
 
+Beet 3 und Singen (nach "ja, so den Rest bauen"): Beet 3 zeigt bei jeder Antwort beide Namen ("Kleine Terz (auch: übermäßige Sekunde)"), weil übermäßig/vermindert in gleichstufiger Stimmung gleich klingen; die Töne erklingen teils gleichzeitig. Beet Singen: Das Mikrofon trägt im Browser (Tonhöhe per Autokorrelation, an Sinustönen auf 0,01 Hz genau, mit simuliertem Mikrofon in Chromium durchgespielt); nichts wird aufgenommen, gespeichert oder gesendet; die Oktave ist egal; Treffer bis 50 Cent. Mit echter Stimme hat der Ersteller es in der Vorschau getestet und gab zwei Rückmeldungen (Abstand, "Nochmal singen" startet die Aufnahme; vorher: nach einem Fehlversuch den Singen-Knopf weglassen, eigenen Ton und Zielton anhören, zweiter Versuch mit Tonanzeige): umgesetzt.
+Durchlauf und Barrierefreiheit (selbst, ohne Unteragent): Durchläufe je Beet als Playthroughs (beet-voll, hinweis, wiese, beet-2-zu, beet-2-hinweise, beet-3-voll, beet-singen), im Build und im Browser grün. Tastatur: Fokus geht nach "Anhören" zu den Antworten, nach "Weiter" zurück auf "Anhören"; reduzierte Bewegung schaltet die Blütenanimation ab; die Blumen haben Textalternativen ("x von y Blüten"); kein Seitenüberlauf bei 360 px und 1280 px, keine Konsolenfehler.
+Gesamt-Lerner-Check und Fach-Check (selbst, ohne Unteragent): Wiese, Beet 1 bis 3 und Singen bei 360 px und 1280 px angesehen; Beet 2 mit 12 Antworten wurde auf zwei Spalten umgestellt, damit es nicht zu lang wird. Fach: Halbtonabstände aller 13 Intervalle stimmen mit der Tabelle überein; die Namen "auch: ..." stimmen mit der Enharmonik (übermäßige Prime = kleine Sekunde bis übermäßige Septime = Oktave).
+
 ## Explore
 
 <!--
@@ -202,13 +206,13 @@ Inhalt auf die Art `interactive` abgebildet:
 - [x] Beet 2: bekannte Intervalle von Prime bis Oktave (rein, groß, klein), aufwärts und abwärts; zeigt die Verwechslungshinweise für Quarte/Quinte und große/kleine Terz.
 - [x] Beet 3: alle Intervalle inkl. übermäßig und vermindert (Tritonus); zeigt die Halbton-Hilfe und die Herausforderung.
 - [x] Beet Singen: Mikrofon im Browser prüfen (nichts speichern oder senden); trägt es, Singrunde mit Rückmeldung zu hoch/zu tief/getroffen, sonst Beet entfällt und der Plan hält fest, warum.
-- [ ] Durchläufe je Beet (richtig bis Beet geöffnet, falsche Antwort mit Hinweis) und Barrierefreiheit: Tastatur, 360 px, reduzierte Bewegung, Textalternativen der Blumen.
+- [x] Durchläufe je Beet (richtig bis Beet geöffnet, falsche Antwort mit Hinweis) und Barrierefreiheit: Tastatur, 360 px, reduzierte Bewegung, Textalternativen der Blumen.
 <!-- tasks: pages (5 added): the other pages or screens, after the pattern -->
-- [ ] Update the content guide so that it describes the app as built (`app-content-matches`).
-- [ ] Run `npx --no -- lernapps check` until it passes.
-- [ ] Look at every screen and state, at 360 px and on a desktop, as "Look at the app" of skill `lernapps-cli` says.
+- [x] Update the content guide so that it describes the app as built (`app-content-matches`).
+- [x] Run `npx --no -- lernapps check` until it passes.
+- [x] Look at every screen and state, at 360 px and on a desktop, as "Look at the app" of skill `lernapps-cli` says.
       Compare each with its sketch.
-- [ ] Do the whole-app check of skill `lernapps-learner-check`. Fix what it finds; write under "Notes" what.
+- [x] Do the whole-app check of skill `lernapps-learner-check`. Fix what it finds; write under "Notes" what.
 - [ ] Do the subject check of skill `lernapps-learner-check` on all pages. Fix what it finds; write under "Notes" what.
 
 ## Commit
@@ -250,10 +254,16 @@ Inhalt auf die Art `interactive` abgebildet:
 
 <!-- Last phase completed, checkpoints passed. E.g. "commit; confirmed, published". -->
 
+Commit; Checkpoint "Muster" bestätigt, Checkpoint "publish" bestätigt (der Ersteller sagte nach dem Test der Vorschau: "Nach den fixes merge"). Listing noch nicht angefragt.
+
 ### Creator turns after the plan
 
 <!-- Number of creator messages after the confirmation, topic of each. Target: at most 3. -->
 
+Mehr als drei: Ausprobieren, Rückmeldung zur Musterseite (Bouquet, Wiese), "den Rest bauen", Mikrofon testen, GitHub-Repo, zwei Runden Rückmeldung zum Singen, Merge.
+
 ### Where I had to guess
 
 <!-- Each gap in plan, skills, messages or answers, and your choice. "None" if none. -->
+
+Begriffe Beete/Blüten; Tonumfang (Hören A3 bis A4, Singen A3 bis D4); "Weiter" nur nach einer falschen Antwort; Wiese beides (Gerät und Bild); Speicher-Schlüssel "intervall-garten" bis zum Listing; Toleranz beim Singen 50 Cent; Tonanzeige statt Spektrum; Schalter für Pages setzte der Ersteller (Proxy erlaubte es nicht).

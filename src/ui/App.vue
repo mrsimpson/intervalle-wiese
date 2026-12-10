@@ -164,10 +164,11 @@ async function sing(): Promise<void> {
   }
 }
 
-/** After a miss: the same task again, now with the tone display. */
+/** After a miss: the same task again, now with the tone display, and listening starts at once. */
 function retry(): void {
   guided.value = true;
   emit("input", { kind: "action", name: "retry" });
+  void sing();
 }
 /** The feedback after a miss of a singing task. */
 const singHint = computed(() => {
@@ -397,6 +398,10 @@ button:disabled {
   border: 2px solid var(--leaf);
   background: transparent;
   color: inherit;
+}
+
+.sing {
+  margin-top: 0.75rem;
 }
 
 .play,
