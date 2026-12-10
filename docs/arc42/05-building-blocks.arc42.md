@@ -781,7 +781,7 @@ protocol: Vue props and events
 ### Garden component
 
 Shows the meadow with the list of Beete, or a Beet with the bouquet, the answers and the feedback with the hint (from the hint module), and keeps what the learner won on the device. It turns presses into inputs for the core,
-plays the tones through the tone player and announces the result. In the singing Beet it listens to the microphone (pitch module, in the browser only): it measures the sung tone, hands the core only the distance from the target in cents, and keeps no sound. It keeps no game state.
+plays the tones through the tone player and announces the result. In the singing Beet it listens to the microphone (pitch module, in the browser only): it measures the sung tone, hands the core only the distance from the target in cents, and keeps no sound. After a miss it offers to hear the learner's own tone (kept in memory only) and the target tone, and a second try with a live tone display. It keeps no game state.
 
 ```arc42
 :::building-block

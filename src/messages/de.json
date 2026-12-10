@@ -106,5 +106,12 @@
   "sing.tief": "Dein Ton war {size} zu tief. Singe ihn etwas höher.",
   "sing.small": "ein bisschen",
   "sing.big": "deutlich",
-  "singTarget": "So klingt das Ziel"
+  "singTarget": "Zielton anhören",
+  "singMine": "Meinen Ton anhören",
+  "singRetry": "Nochmal singen, mit Tonanzeige",
+  "meterLabel": "Tonanzeige: Die Mitte ist der Zielton",
+  "meterLow": "tiefer",
+  "meterHigh": "höher",
+  "meterHit": "Getroffen! Halte den Ton.",
+  "meterNone": "Singe einen Ton …"
 }

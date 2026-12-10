@@ -20,10 +20,14 @@ export function secondNote(root: number, halftones: number, direction: Direction
 
 /** Plays the two tones of a task, one after the other or together. Called from a button press only. */
 export function playInterval(root: number, halftones: number, direction: Direction, mode: Mode = "melodic"): void {
+  playNotes([root, secondNote(root, halftones, direction)], mode);
+}
+
+/** Plays tones given as MIDI note numbers (fractions allowed), one after the other or together. */
+function playNotes(notes: readonly number[], mode: Mode): void {
   context ??= new AudioContext();
   const audio = context;
   void audio.resume();
-  const notes = [root, secondNote(root, halftones, direction)];
   const start = audio.currentTime + 0.05;
   notes.forEach((note, index) => {
     const begin = start + (mode === "harmonic" ? 0 : index * (TONE_SECONDS + GAP_SECONDS));
@@ -41,7 +45,12 @@ export function playInterval(root: number, halftones: number, direction: Directi
   });
 }
 
-/** Plays one tone, as the start of a singing task. Called from a button press only. */
+/** Plays one tone, as the start of a singing task or as its target. Called from a button press only. */
 export function playTone(note: number): void {
-  playInterval(note, 0, "up", "harmonic");
+  playNotes([note], "harmonic");
+}
+
+/** Plays the tone the learner sang, given in Hz. Called from a button press only. */
+export function playHz(hz: number): void {
+  playTone(69 + 12 * Math.log2(hz / 440));
 }

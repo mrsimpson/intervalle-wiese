@@ -67,7 +67,12 @@ export type Listening =
   | { kind: "unsupported" };
 
 /** Listens (to the media devices of the browser, handed over by the component) until the learner has held one tone steadily, or for a few seconds, then lets go of the microphone. */
-export async function listen(devices: MediaDevices | undefined): Promise<Listening> {
+export async function listen(
+  devices: MediaDevices | undefined,
+  onPitch?: (hz: number | null) => void,
+  /** With it, listening goes on (until the time is up) while the tone is not accepted: the learner may glide. */
+  accept?: (hz: number) => boolean,
+): Promise<Listening> {
   if (devices?.getUserMedia === undefined) return { kind: "unsupported" };
   let stream: MediaStream;
   try {
@@ -84,11 +89,18 @@ export async function listen(devices: MediaDevices | undefined): Promise<Listeni
     context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
     const recent: number[] = [];
+    let latest: number | null = null;
     const end = performance.now() + LISTEN_SECONDS * 1000;
     while (performance.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       analyser.getFloatTimeDomainData(samples);
       const hz = detectPitch(samples, context.sampleRate);
+      onPitch?.(hz);
+      if (hz !== null) latest = hz;
+      if (hz !== null && accept !== undefined && !accept(hz)) {
+        recent.length = 0;
+        continue;
+      }
       const last = recent[recent.length - 1];
       if (hz === null || (last !== undefined && Math.abs(1200 * Math.log2(hz / last)) > STEADY_CENTS))
         recent.length = 0;
@@ -98,7 +110,7 @@ export async function listen(devices: MediaDevices | undefined): Promise<Listeni
         return { kind: "sung", hz: sorted[sorted.length >> 1] ?? hz ?? 0 };
       }
     }
-    return { kind: "silent" };
+    return latest !== null && accept !== undefined ? { kind: "sung", hz: latest } : { kind: "silent" };
   } finally {
     for (const track of stream.getTracks()) track.stop();
     void context.close();

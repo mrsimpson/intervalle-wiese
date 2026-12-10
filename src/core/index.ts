@@ -250,6 +250,11 @@ export function step(state: State, input: Input): State {
     if (Math.abs(rounded) <= SING_TOLERANCE_CENTS) return award({ ...state, sung: rounded }, level, state.task.correct);
     return { ...state, sung: rounded, chosen: rounded > 0 ? "hoch" : "tief", result: "wrong" };
   }
+  if (input.name === "retry") {
+    // After a miss in a singing Beet the learner tries the same task again; the tone has been heard already.
+    if (!level.sing || state.result !== "wrong") return state;
+    return { ...state, chosen: null, sung: null, result: "open" };
+  }
   if (input.name === "next") return state.result === "open" || state.done ? state : advance(state);
   if (input.name === "again") {
     return state.done ? { ...start(state.rng, state.route), meadow: state.meadow, completed: state.completed } : state;

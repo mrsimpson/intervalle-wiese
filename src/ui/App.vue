@@ -7,9 +7,9 @@ import { announce } from "@lernapps/tooling/a11y";
 import { createStorage } from "@lernapps/tooling/storage";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
-import { layoutMeadow, levelOf, type MeadowBloom, type State } from "../core/index.ts";
+import { layoutMeadow, levelOf, SING_TOLERANCE_CENTS, type MeadowBloom, type State } from "../core/index.ts";
 import { LEVELS } from "../data/levels.ts";
-import { playInterval, playTone } from "./audio.ts";
+import { playHz, playInterval, playTone } from "./audio.ts";
 import { centsFromTarget, listen } from "./pitch.ts";
 import Bouquet from "./Bouquet.vue";
 import { hintFor } from "./hint.ts";
@@ -112,29 +112,62 @@ function playChosen(): void {
   playInterval(props.state.task.root, chosenExample.value, props.state.task.direction, props.state.task.mode);
 }
 
-/** The target tone of a singing task, as the start of the comparison after a miss. */
+/** The target tone of a singing task (just that tone, not the interval). */
 function playTarget(): void {
   const { task } = props.state;
-  playInterval(task.root, task.halftones, task.direction, "melodic");
+  playTone(task.root + task.halftones);
 }
 
 const listening = ref(false);
 const micProblem = ref("");
+/** The tone the learner sang last, in Hz, to play it back (kept in memory only, never stored). */
+const sungHz = ref<number | null>(null);
+/** Whether the live tone display is shown: after a miss, on the second try. */
+const guided = ref(false);
+/** Where the sung tone is right now, in cents from the target (null: no tone). */
+const live = ref<number | null>(null);
+const meterLeft = computed(() => `${50 + Math.max(-300, Math.min(300, live.value ?? 0)) / 6}%`);
+const meterText = computed(() =>
+  live.value === null
+    ? t("meterNone")
+    : Math.abs(live.value) <= 50
+      ? t("meterHit")
+      : live.value > 0
+        ? t("meterLow")
+        : t("meterHigh"),
+);
+
 /** Listens to the singing and hands the core how far it was from the target (nothing is kept). */
 async function sing(): Promise<void> {
   if (listening.value) return;
   const { task } = props.state;
+  const target = task.root + task.halftones;
   micProblem.value = "";
+  live.value = null;
   listening.value = true;
   announce(t("singListening"));
-  const heard = await listen(devices.value);
+  const heard = await listen(
+    devices.value,
+    (hz) => {
+      live.value = hz === null ? null : centsFromTarget(hz, target);
+    },
+    guided.value ? (hz) => Math.abs(centsFromTarget(hz, target)) <= SING_TOLERANCE_CENTS : undefined,
+  );
   listening.value = false;
+  live.value = null;
   if (heard.kind === "sung") {
-    emit("input", { kind: "action", name: "sung", value: centsFromTarget(heard.hz, task.root + task.halftones) });
+    sungHz.value = heard.hz;
+    emit("input", { kind: "action", name: "sung", value: centsFromTarget(heard.hz, target) });
   } else {
     micProblem.value = t(heard.kind === "silent" ? "mic.silent" : `mic.${heard.kind}`);
     announce(micProblem.value);
   }
+}
+
+/** After a miss: the same task again, now with the tone display. */
+function retry(): void {
+  guided.value = true;
+  emit("input", { kind: "action", name: "retry" });
 }
 /** The feedback after a miss of a singing task. */
 const singHint = computed(() => {
@@ -162,6 +195,8 @@ watch([() => props.state.result, () => props.state.blooms, () => props.state.don
 watch(
   () => props.state.task,
   async () => {
+    guided.value = false;
+    sungHz.value = null;
     await nextTick();
     playButton.value?.focus();
   },
@@ -240,20 +275,34 @@ watch(
 
       <template v-if="level.sing">
         <button
+          v-if="state.result === 'open'"
           type="button"
           class="primary sing"
-          :disabled="!state.heard || state.result !== 'open' || listening"
+          :disabled="!state.heard || listening"
           @click="sing"
         >
           🎤 {{ listening ? t("singListening") : t("singButton") }}
         </button>
+        <div v-if="guided && state.result === 'open' && state.heard" class="meter" aria-hidden="true">
+          <div class="track">
+            <span class="zone"></span>
+            <span v-if="live !== null" class="needle" :style="{ left: meterLeft }"></span>
+          </div>
+          <p class="meter-text">{{ meterText }}</p>
+        </div>
         <p class="note">{{ t("singPrivacy") }}</p>
         <p v-if="micProblem !== ''" class="note" role="alert">{{ micProblem }}</p>
         <div v-if="state.result === 'wrong'" class="feedback bad">
           <p class="verdict">{{ t("singMiss") }}</p>
           <p>{{ singHint }}</p>
-          <button type="button" class="secondary" @click="playTarget">▶ {{ t("singTarget") }}</button>
-          <button type="button" class="primary" @click="emit('input', { kind: 'action', name: 'next' })">
+          <div class="compare" role="group" :aria-label="t('compare')">
+            <button v-if="sungHz !== null" type="button" class="secondary" @click="playHz(sungHz)">
+              ▶ {{ t("singMine") }}
+            </button>
+            <button type="button" class="secondary" @click="playTarget">▶ {{ t("singTarget") }}</button>
+          </div>
+          <button type="button" class="primary" @click="retry">🎤 {{ t("singRetry") }}</button>
+          <button type="button" class="secondary" @click="emit('input', { kind: 'action', name: 'next' })">
             {{ t("next") }}
           </button>
         </div>
@@ -435,5 +484,42 @@ button:disabled {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+.meter {
+  margin: 0.75rem 0;
+}
+
+.track {
+  position: relative;
+  height: 1.5rem;
+  border-radius: 0.75rem;
+  background: #e4e1d6;
+}
+
+.zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 41.6%;
+  width: 16.8%;
+  border-radius: 0.75rem;
+  background: #9fd3a8;
+}
+
+.needle {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 0.35rem;
+  margin-left: -0.175rem;
+  border-radius: 0.2rem;
+  background: var(--petal);
+  transition: left 0.08s linear;
+}
+
+.meter-text {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  text-align: center;
 }
 </style>

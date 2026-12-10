@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
 # Beet Singen with seed 5, opened by Beet 3 ("restore"): a sung tone before the target was heard changes nothing; a tone
-# 130 cents too high is a miss with the hint "hoch" and waits for "next"; a tone 20 cents off still counts, and eight
+# 130 cents too high is a miss with the hint "hoch" and waits; "retry" tries the same task again (the tone stays heard), a second miss waits for "next"; a tone 20 cents off still counts, and eight
 # hits fill the Beet. "answer" does nothing in this Beet.
 route: beet-singen
 seed: 5
@@ -14,6 +14,11 @@ steps:
   - inputs: [{ kind: action, name: sung, value: 130 }]
     state: { result: wrong, chosen: hoch, sung: 130, blooms: 0 }
     announce: "Noch nicht getroffen. Dein Ton war deutlich zu hoch. Singe ihn etwas tiefer."
+  - inputs: [{ kind: action, name: retry }]
+    state: { result: open, chosen: null, sung: null, heard: true }
+  - inputs: [{ kind: action, name: sung, value: -130 }]
+    state: { result: wrong, chosen: tief, sung: -130, blooms: 0 }
+    announce: "Noch nicht getroffen. Dein Ton war deutlich zu tief. Singe ihn etwas höher."
   - inputs: [{ kind: action, name: next }]
     state: { result: open, chosen: null, sung: null, heard: false }
   - inputs: [{ kind: action, name: heard }, { kind: action, name: sung, value: 20 }]

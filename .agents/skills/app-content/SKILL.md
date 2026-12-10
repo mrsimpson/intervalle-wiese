@@ -132,3 +132,6 @@ Wording as in the map; do not reword.
 - The core knows only the action `sung` (value: cents from the target, -600 to 600); within 50 cents is a hit
   (`SING_TOLERANCE_CENTS`), else `chosen` is "hoch" or "tief". The `answer` action does nothing in a singing Beet.
 - Tested with a fake microphone (Chromium `--use-file-for-fake-audio-capture`); the artifact preview blocks the mic.
+- After a miss the learner can hear their own tone (kept in memory only) and the target tone (not the interval), and
+  retry the same task (`retry` action) with a live tone display: a needle for the sung tone, a green zone for the hit.
+  Listening goes on up to 8 s until the tone sits in the zone.
