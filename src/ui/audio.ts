@@ -23,11 +23,16 @@ export function playInterval(root: number, halftones: number, direction: Directi
   playNotes([root, secondNote(root, halftones, direction)], mode);
 }
 
+/** The one audio context of the app, for sound and microphone. Created and resumed in a button press (iOS Safari). */
+export function audioContext(): AudioContext {
+  context ??= new AudioContext();
+  void context.resume();
+  return context;
+}
+
 /** Plays tones given as MIDI note numbers (fractions allowed), one after the other or together. */
 function playNotes(notes: readonly number[], mode: Mode): void {
-  context ??= new AudioContext();
-  const audio = context;
-  void audio.resume();
+  const audio = audioContext();
   const start = audio.currentTime + 0.05;
   notes.forEach((note, index) => {
     const begin = start + (mode === "harmonic" ? 0 : index * (TONE_SECONDS + GAP_SECONDS));

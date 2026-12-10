@@ -2,6 +2,8 @@
 // happens in the browser: the sound is analysed in short pieces and thrown away, nothing is recorded, stored or sent.
 // The microphone is asked for only when the learner presses the sing button.
 
+import { audioContext } from "./audio.ts";
+
 const LOWEST_HZ = 70;
 const HIGHEST_HZ = 1000;
 /** A tone counts as sung when this many pieces in a row agree within `STEADY_CENTS`. */
@@ -80,24 +82,30 @@ export async function listen(
   accept?: (hz: number) => boolean,
 ): Promise<Listening> {
   if (devices?.getUserMedia === undefined) return { kind: "unsupported" };
-  // Created and resumed while the press that asked for it is still running (iOS Safari allows sound only then).
-  const context = new AudioContext();
-  void context.resume();
+  // The same context as for the tones, taken while the press that asked for it is still running: on iOS Safari a second
+  // context gets no sound, and a context that is not resumed in a press stays silent.
+  const context = audioContext();
   let stream: MediaStream;
   try {
     stream = await devices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false },
     });
   } catch {
-    void context.close();
     return { kind: "blocked" };
   }
+  let source: MediaStreamAudioSourceNode | undefined;
   try {
     // Safari starts a new context suspended and lets it run only after a resume; without it the analyser stays silent.
     await context.resume();
     const analyser = context.createAnalyser();
     analyser.fftSize = 4096;
-    context.createMediaStreamSource(stream).connect(analyser);
+    // Safari drops a source nobody refers to (then only silence arrives) and pulls the analyser only when it leads to
+    // the output; the gain of 0 keeps the learner's voice out of the speaker.
+    source = context.createMediaStreamSource(stream);
+    const mute = context.createGain();
+    mute.gain.value = 0;
+    source.connect(analyser);
+    analyser.connect(mute).connect(context.destination);
     const samples = new Float32Array(analyser.fftSize);
     const recent: number[] = [];
     let latest: number | null = null;
@@ -127,7 +135,8 @@ export async function listen(
       ? { kind: "sung", hz: latest }
       : { kind: loudest < QUIET / 4 ? "nosignal" : "silent" };
   } finally {
+    source?.disconnect();
     for (const track of stream.getTracks()) track.stop();
-    void context.close();
+    void context.resume();
   }
 }
