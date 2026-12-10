@@ -159,7 +159,7 @@ async function sing(): Promise<void> {
     sungHz.value = heard.hz;
     emit("input", { kind: "action", name: "sung", value: centsFromTarget(heard.hz, target) });
   } else {
-    micProblem.value = t(heard.kind === "silent" ? "mic.silent" : `mic.${heard.kind}`);
+    micProblem.value = t(`mic.${heard.kind}`);
     announce(micProblem.value);
   }
 }
