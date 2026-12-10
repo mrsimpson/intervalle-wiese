@@ -10,7 +10,7 @@ import type { Input } from "@lernapps/app-templates/interactive";
 import { layoutMeadow, levelOf, SING_TOLERANCE_CENTS, type MeadowBloom, type State } from "../core/index.ts";
 import { LEVELS } from "../data/levels.ts";
 import { playHz, playInterval, playTone } from "./audio.ts";
-import { centsFromTarget, listen } from "./pitch.ts";
+import { centsFromTarget, listen, TUNE_SETTLE_MS } from "./pitch.ts";
 import Bouquet from "./Bouquet.vue";
 import { hintFor } from "./hint.ts";
 import { meadowImage } from "./meadow-image.ts";
@@ -108,6 +108,21 @@ function play(): void {
   emit("input", { kind: "action", name: "heard" });
 }
 
+/** Beet 3: the same two tones, one after the other, to hear each tone alone. */
+function playSeparately(): void {
+  const { task } = props.state;
+  playInterval(task.root, task.halftones, task.direction, "melodic");
+  emit("input", { kind: "action", name: "heard" });
+}
+
+/** The number of half steps of an answer, as text ("4 Halbtöne"), for the Beete that show it. */
+function halfText(id: string): string {
+  const count = level.value.answers.find((answer) => answer.id === id)?.halftones[0] ?? 0;
+  return t(count === 1 ? "halftones.one" : "halftones.many", { count });
+}
+const chosen = computed(() => props.state.chosen ?? "");
+const correctHalf = computed(() => halfText(props.state.task.correct));
+
 function playChosen(): void {
   playInterval(props.state.task.root, chosenExample.value, props.state.task.direction, props.state.task.mode);
 }
@@ -119,6 +134,9 @@ function playTarget(): void {
 }
 
 const listening = ref(false);
+/** The learner is singing along with the root tone (practice, no result). */
+const tuning = ref(false);
+const tuneDone = ref(false);
 const micProblem = ref("");
 /** The tone the learner sang last, in Hz, to play it back (kept in memory only, never stored). */
 const sungHz = ref<number | null>(null);
@@ -175,6 +193,41 @@ async function sing(): Promise<void> {
   }
 }
 
+/** Practice: the root tone sounds, then the microphone listens and the display shows how near the learner is to it. */
+async function tune(): Promise<void> {
+  if (listening.value) return;
+  const { task } = props.state;
+  micProblem.value = "";
+  tuneDone.value = false;
+  live.value = null;
+  tuning.value = true;
+  listening.value = true;
+  playTone(task.root);
+  announce(t("tuneListening"));
+  const heard = await listen(
+    devices.value,
+    (hz, loud) => {
+      live.value = hz === null ? null : centsFromTarget(hz, task.root);
+      voiced.value = hz !== null;
+      loudness.value = loud;
+    },
+    (hz) => Math.abs(centsFromTarget(hz, task.root)) <= SING_TOLERANCE_CENTS,
+    TUNE_SETTLE_MS,
+  );
+  listening.value = false;
+  tuning.value = false;
+  live.value = null;
+  loudness.value = 0;
+  voiced.value = false;
+  if (heard.kind === "sung") {
+    tuneDone.value = Math.abs(centsFromTarget(heard.hz, task.root)) <= SING_TOLERANCE_CENTS;
+    announce(tuneDone.value ? t("tuneHit") : t("tuneMiss"));
+  } else {
+    micProblem.value = t(`mic.${heard.kind}`);
+    announce(micProblem.value);
+  }
+}
+
 /** After a miss: the same task again, now with the tone display, and listening starts at once. */
 function retry(): void {
   guided.value = true;
@@ -185,6 +238,7 @@ function retry(): void {
 const singHint = computed(() => {
   const { sung, chosen } = props.state;
   if (sung === null || (chosen !== "hoch" && chosen !== "tief")) return "";
+  if (Math.abs(sung) >= 300) return t("sing.far");
   return t(`sing.${chosen}`, { size: t(Math.abs(sung) >= 100 ? "sing.big" : "sing.small") });
 });
 
@@ -209,6 +263,7 @@ watch(
   async () => {
     guided.value = false;
     sungHz.value = null;
+    tuneDone.value = false;
     await nextTick();
     playButton.value?.focus();
   },
@@ -279,11 +334,29 @@ watch(
     </template>
 
     <template v-else>
-      <p class="question">{{ t(`question.${state.route}`, { answer: correctName }) }}</p>
-      <button ref="playButton" type="button" class="primary play" @click="play">
-        ▶ {{ level.sing ? t("playRoot") : state.heard ? t("playAgain") : t("play") }}
+      <p class="question">{{ t(`question.${state.route}`) }}</p>
+      <div v-if="level.sing" class="target">
+        <span class="target-label">{{ t("targetLabel") }}</span>
+        <strong class="target-name">{{ correctName }}</strong>
+        <span class="target-half">{{ t("targetHalf", { half: correctHalf }) }}</span>
+      </div>
+      <p v-if="level.sing" class="note">{{ t("octaveNote") }}</p>
+      <div class="playrow">
+        <button ref="playButton" type="button" class="primary play" @click="play">
+          ▶ {{ level.sing ? t("playRoot") : state.heard ? t("playAgain") : t("play") }}
+        </button>
+        <button
+          v-if="state.result === 'wrong'"
+          type="button"
+          class="primary next"
+          @click="emit('input', { kind: 'action', name: 'next' })"
+        >
+          {{ t("next") }} →
+        </button>
+      </div>
+      <button v-if="level.separate" type="button" class="secondary separate" @click="playSeparately">
+        ▶ {{ t("playSeparate") }}
       </button>
-      <p v-if="!state.heard" class="note">{{ level.sing ? t("singFirst") : t("hearFirst") }}</p>
 
       <template v-if="level.sing">
         <button
@@ -293,14 +366,18 @@ watch(
           :disabled="!state.heard || listening"
           @click="sing"
         >
-          🎤 {{ listening ? t("singListening") : state.heard ? t("singButton") : t("singFirstButton") }}
+          🎤 {{ listening && !tuning ? t("singListening") : state.heard ? t("singButton") : t("singFirstButton") }}
         </button>
+        <button v-if="state.result === 'open'" type="button" class="secondary tune" :disabled="listening" @click="tune">
+          🎤 {{ tuning ? t("tuneListening") : t("tune") }}
+        </button>
+        <p v-if="tuneDone" class="note" role="status">{{ t("tuneHit") }}</p>
         <div v-if="listening" class="meter" aria-hidden="true">
           <div class="level" :class="{ tone: voiced }">
             <span class="level-bar" :style="{ width: levelWidth }"></span>
           </div>
           <p class="meter-text">{{ levelText }}</p>
-          <template v-if="guided">
+          <template v-if="guided || tuning">
             <div class="track">
               <span class="zone"></span>
               <span v-if="live !== null" class="needle" :style="{ left: meterLeft }"></span>
@@ -320,33 +397,46 @@ watch(
             <button type="button" class="secondary" @click="playTarget">▶ {{ t("singTarget") }}</button>
           </div>
           <button type="button" class="primary" @click="retry">🎤 {{ t("singRetry") }}</button>
-          <button type="button" class="secondary" @click="emit('input', { kind: 'action', name: 'next' })">
-            {{ t("next") }}
-          </button>
         </div>
       </template>
 
-      <div v-else class="answers" role="group" :aria-label="t('answers')">
-        <button
-          v-for="option in level.answers"
-          :key="option.id"
-          type="button"
-          class="answer"
-          :class="{
-            chosen: state.chosen === option.id,
-            right: state.result !== 'open' && option.id === state.task.correct,
-            waiting: !state.heard,
-          }"
-          :disabled="state.result !== 'open' || !state.heard"
-          @click="answer(option.id)"
-        >
-          <span v-if="state.result !== 'open' && option.id === state.task.correct" aria-hidden="true">✓ </span>
-          {{ label(option.id) }}
-        </button>
+      <div v-else-if="state.result !== 'wrong'" class="answers-wrap">
+        <div class="answers" role="group" :aria-label="t('answers')">
+          <button
+            v-for="option in level.answers"
+            :key="option.id"
+            type="button"
+            class="answer"
+            :class="{
+              chosen: state.chosen === option.id,
+              right: state.result !== 'open' && option.id === state.task.correct,
+              waiting: !state.heard,
+            }"
+            :disabled="state.result !== 'open' || !state.heard"
+            @click="answer(option.id)"
+          >
+            <span v-if="state.result !== 'open' && option.id === state.task.correct" aria-hidden="true">✓ </span>
+            {{ label(option.id) }}
+            <small v-if="level.showHalftones" class="half">{{ halfText(option.id) }}</small>
+          </button>
+        </div>
+        <p v-if="!state.heard" class="overlay">{{ t("hearFirst") }}</p>
       </div>
 
       <div v-if="!level.sing && state.result === 'wrong'" class="feedback bad">
         <p class="verdict">{{ t("wrong", { answer: correctName }) }}</p>
+        <div class="versus">
+          <div class="card mine">
+            <span class="card-label"><span aria-hidden="true">✗ </span>{{ t("yours") }}</span>
+            <strong>{{ chosen === "" ? "" : label(chosen) }}</strong>
+            <small v-if="level.showHalftones">{{ halfText(chosen) }}</small>
+          </div>
+          <div class="card right-card">
+            <span class="card-label"><span aria-hidden="true">✓ </span>{{ t("correct") }}</span>
+            <strong>{{ label(state.task.correct) }}</strong>
+            <small v-if="level.showHalftones">{{ correctHalf }}</small>
+          </div>
+        </div>
         <p>{{ hint }}</p>
         <div class="compare" role="group" :aria-label="t('compare')">
           <button type="button" class="secondary" @click="playChosen">
@@ -354,9 +444,6 @@ watch(
           </button>
           <button type="button" class="secondary" @click="play">▶ {{ t("compareTask") }}</button>
         </div>
-        <button type="button" class="primary" @click="emit('input', { kind: 'action', name: 'next' })">
-          {{ t("next") }}
-        </button>
       </div>
     </template>
   </section>
@@ -417,8 +504,116 @@ button:disabled {
   color: inherit;
 }
 
-.sing {
+.sing,
+.tune,
+.separate {
   margin-top: 0.75rem;
+}
+
+.tune,
+.separate {
+  width: 100%;
+}
+
+.playrow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.playrow .play {
+  flex: 1 1 auto;
+}
+
+.next {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.answers-wrap {
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  transform: translate(-50%, -50%);
+  border-radius: 0.625rem;
+  background: var(--page-surface);
+  border: 2px solid var(--leaf);
+  font-weight: 700;
+  text-align: center;
+}
+
+.half {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding: 0.5rem 0.75rem;
+  border: 3px solid;
+  border-radius: 0.625rem;
+}
+
+.card-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mine {
+  border-color: #c62828;
+  background: color-mix(in srgb, #c62828 14%, var(--page-surface));
+}
+
+.mine .card-label {
+  color: #b71c1c;
+}
+
+.right-card {
+  border-color: var(--leaf);
+  background: color-mix(in srgb, var(--leaf) 22%, var(--page-surface));
+}
+
+.target {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 3px solid var(--petal);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--heart) 25%, var(--page-surface));
+  text-align: center;
+}
+
+.target-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.target-name {
+  font-size: 1.6rem;
+}
+
+.target-half {
+  font-weight: 600;
 }
 
 .play,
@@ -453,6 +648,7 @@ button:disabled {
 
 .feedback {
   display: grid;
+  margin-top: 0.75rem;
   gap: 0.5rem;
   padding: 0.75rem;
   border-radius: 0.625rem;

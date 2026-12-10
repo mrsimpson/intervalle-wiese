@@ -41,7 +41,7 @@ Wording as in the map; do not reword.
 - A Beet is an entry in `src/data/levels.ts`: route, competency ids, answers (each with the half steps it covers
   and one example distance for comparing), directions, root range, Blüten that fill the Beet. Beet 1 (`beet-1`) is
   built: answers gleich, schritt, sprung; 10 Blüten. Beet 2 (`beet-2`, opens after Beet 1) is built: 12 single
-  intervals (prime to oktave without the tritonus), up and down, 12 Blüten, blossoms aster, kosmee, tagetes.
+  intervals (prime to oktave, 13 with the tritonus), up and down, 12 Blüten, blossoms aster, kosmee, tagetes.
 - A round is one task: the core draws a root tone and an interval from the Beet's allowed intervals (seed only), the
   UI plays the two tones after a click on "Anhören", the learner picks an answer.
 - Right: a blossom opens in the bouquet (seen from above, like a firework: flash, ring, petals unfolding), no text,
@@ -117,7 +117,8 @@ Wording as in the map; do not reword.
 ## Beet 3
 
 - `beet-3` opens after Beet 2: all 13 intervals including the tritonus, 15 Blüten, roots A3 to A4.
-- Each task sounds melodic (one after the other) or harmonic (together); the mode is drawn in the core (`Task.mode`).
+- Each task sounds harmonic (together, chords only: `modes: ["harmonic"]`); a button "Töne einzeln hören" (`separate`
+  in `src/data/levels.ts`) plays the same two tones one after the other.
 - Equal temperament makes übermäßig/vermindert sound like another interval, so the answers carry both names
   (`answer.also.*`); the half steps decide what is right. Do not add a Beet 3 answer for each spelling.
 - Blossoms dahlie, sonnenblume, strahlenblume have a glow and sparks (`glow`, `sparks` in `src/data/blossoms.ts`).
@@ -141,3 +142,16 @@ Wording as in the map; do not reword.
   the quiet threshold is low. When no signal arrives at all, `mic.nosignal` says so.
 - While listening, a level bar shows the loudness and whether a clear tone is heard (also in the first try, without the
   target needle). A button that cannot be pressed yet says why in its text ("Jetzt singen (erst den Ton anhören)").
+
+## Bedienung (all Beete)
+
+- After a wrong answer "Weiter" stands in one row with the play button ("Nochmal anhören"), at the top, so nobody
+  scrolls; the feedback box has no "Weiter" any more.
+- Beet 2, 3 and Singen show the half steps (`showHalftones`, "N Halbtöne") on the answer buttons or in the card of the
+  interval. "Hör dir zuerst die Töne an" lies as an overlay over the answer buttons (no jumping layout).
+- Beet Singen: the wanted interval stands large in a highlighted card (name and "N Halbtöne höher als der gehörte
+  Ton"). "Auf den Grundton einsingen" plays the root, the microphone listens (the first second is ignored while the
+  speaker sounds) and the tone display shows the distance to the root; no result, no Blüte. A sung tone 300 cents or
+  more off gets the hint `sing.far` without a direction, because any octave counts and the direction is then not clear.
+- After a wrong answer (Beete 1 to 3) the answer list gives way to two cards side by side, "Deine Antwort" in red (✗)
+  and "Richtig war" in green (✓), with the half steps, then the hint and the compare buttons: all on one screen.

@@ -12,6 +12,8 @@ const STEADY_CENTS = 40;
 /** The quietest sound (root mean square, 0 to 1) that counts as singing. */
 const QUIET = 0.004;
 const LISTEN_SECONDS = 8;
+/** While the root tone sounds from the speaker, practice listening skips the first moment so that it hears the voice only. */
+export const TUNE_SETTLE_MS = 1000;
 
 /** The loudness of `samples`: root mean square, 0 to 1. */
 function level(samples: Float32Array): number {
@@ -80,6 +82,8 @@ export async function listen(
   onPitch?: (hz: number | null, loudness: number) => void,
   /** With it, listening goes on (until the time is up) while the tone is not accepted: the learner may glide. */
   accept?: (hz: number) => boolean,
+  /** Milliseconds at the start in which nothing is analysed (the speaker is still sounding). */
+  settleMs = 0,
 ): Promise<Listening> {
   if (devices?.getUserMedia === undefined) return { kind: "unsupported" };
   // The same context as for the tones, taken while the press that asked for it is still running: on iOS Safari a second
@@ -110,9 +114,11 @@ export async function listen(
     const recent: number[] = [];
     let latest: number | null = null;
     let loudest = 0;
-    const end = performance.now() + LISTEN_SECONDS * 1000;
+    const begin = performance.now();
+    const end = begin + settleMs + LISTEN_SECONDS * 1000;
     while (performance.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, 50));
+      if (performance.now() - begin < settleMs) continue;
       analyser.getFloatTimeDomainData(samples);
       const loudness = level(samples);
       loudest = Math.max(loudest, loudness);

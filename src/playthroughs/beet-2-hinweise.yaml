@@ -12,9 +12,9 @@ steps:
     announce: "Fast! Es war: Große Sexte. Du hast „Prime“ gewählt (0 Halbtöne). Richtig war „Große Sexte“ (9 Halbtöne): 9 Halbtöne mehr."
   - inputs: [{ kind: action, name: next }]
     state: { result: open, chosen: null, heard: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
-    state: { result: wrong, chosen: grosse-septime, blooms: 0 }
-    announce: "Fast! Es war: Kleine Septime. Die kleine Septime ist einen Halbton kleiner: 10 statt 11 Halbtöne. Zur Oktave fehlen noch zwei Halbtöne."
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sexte }]
+    state: { result: wrong, chosen: kleine-sexte, blooms: 0 }
+    announce: "Fast! Es war: Große Sexte. Die große Sexte ist einen Halbton größer: 9 statt 8 Halbtöne."
   - inputs: [{ kind: action, name: next }]
     state: { result: open, chosen: null, heard: false }
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-terz }]
@@ -31,7 +31,7 @@ steps:
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
     ticks: 80
     state: { blooms: 3, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sekunde }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sekunde }]
     ticks: 80
     state: { blooms: 4, result: open, heard: false, done: false }
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
@@ -40,13 +40,13 @@ steps:
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: prime }]
     ticks: 80
     state: { blooms: 6, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: quarte }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: tritonus }]
     ticks: 80
     state: { blooms: 7, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sexte }]
     ticks: 80
     state: { blooms: 8, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sexte }]
     ticks: 80
     state: { blooms: 9, result: open, heard: false, done: false }
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
@@ -55,7 +55,7 @@ steps:
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: quinte }]
     ticks: 80
     state: { blooms: 11, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-septime }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
     ticks: 200
     state: { blooms: 12, result: right, done: true, completed: [beet-1, beet-2] }
     announce: "Das Beet ist voll! Alle 12 Blumen blühen."
