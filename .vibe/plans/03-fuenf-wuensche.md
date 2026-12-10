@@ -138,15 +138,16 @@ Kein neuer Inhalt, nur Bedienung. Es gilt der Inhaltsleitfaden ("Hören und wäh
 
 - [x] Load skill `lernapps-github`. Push the branch, open the preview pull request and see its checks to green, as it
       says.
-- [ ] **Checkpoint:** publish. Show what the increment adds and the preview link. Ask whether it may go online. Stop
+- [x] **Checkpoint:** publish. Show what the increment adds and the preview link. Ask whether it may go online. Stop
       and wait for the yes.
-- [ ] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says: the pull request squash-merged into
+      Creator: Fast perfekt. Nur noch spacing zwischen dem Button und dem Ergebniskasten, dann merge
+- [x] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says: the pull request squash-merged into
       `main`, the run of `Pages` watched to its end.
-- [ ] Open the address the job `deploy` printed and confirm the new content. Never use a derived address.
-- [ ] The app is listed and its entry changes (school years, summary): load skill `lernapps-listing` and write the
+- [x] Open the address the job `deploy` printed and confirm the new content. Never use a derived address.
+- [x] (skipped: Eintrag unverändert) The app is listed and its entry changes (school years, summary): load skill `lernapps-listing` and write the
       changed entry. Else skip this task.
-- [ ] Fill the retrospective.
-- [ ] Commit this plan on `main` and push it. A push of only `.vibe/` publishes nothing.
+- [x] Fill the retrospective.
+- [x] (skipped: Eintrag unverändert) Commit this plan on `main` and push it. A push of only `.vibe/` publishes nothing.
 - [ ] The entry changed: open the pull request to the catalog as skill `lernapps-listing` says, without asking first,
       and see it to "bestanden". Else skip this task: `npx --no -- lernapps plan skip "entry unchanged"`.
 - [ ] **Checkpoint:** list. Tell the creator the result: the pull request and its result, or, when the entry did not
@@ -159,12 +160,12 @@ Kein neuer Inhalt, nur Bedienung. Es gilt der Inhaltsleitfaden ("Hören und wäh
 
 ### Phases reached
 
-<!-- Last phase completed, checkpoints passed. E.g. "commit; confirmed, published". -->
+Commit; Plan bestätigt, Veröffentlichen bestätigt, Pull Request 3 per Squash-Merge in main, Pages-Lauf grün.
 
 ### Creator turns after the plan
 
-<!-- Number of creator messages after the confirmation, topic of each. Target: at most 3. -->
+Fünf: Fehler beim Singen (zu hoch/zu tief); Pull Request und Vorschau; Fehler und Richtiges nach falscher Antwort nicht sichtbar (Ideen); Karten in Rot umsetzen; Abstand, dann Merge.
 
 ### Where I had to guess
 
-<!-- Each gap in plan, skills, content guide, messages or answers, and your choice. "None" if none. -->
+Ursache von "zu tief" bei zu hohem Singen nicht nachgestellt: Annahme Oktavfaltung, Hinweis ohne Richtung ab 300 Cent. Arbeit auf dem vorgegebenen Branch statt `increment/03-...`. Beet 3 hatte schon alle 13 Intervalle; "alle Halbtonoptionen" dort als Halbtonanzeige gedeutet.
