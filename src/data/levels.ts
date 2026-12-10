@@ -17,6 +17,8 @@ export interface Level {
   readonly competencies: readonly string[];
   readonly answers: readonly Answer[];
   readonly directions: readonly Direction[];
+  /** The ids of the blossoms (src/data/blossoms.ts) that a right answer of this Beet gives; harder Beete, grander ones. */
+  readonly blossoms: readonly string[];
   /** The lowest and highest root tone (MIDI note numbers) for listening. */
   readonly roots: readonly [number, number];
   /** How many Blüten (right answers) fill the Beet. */
@@ -33,6 +35,7 @@ export const LEVELS: readonly Level[] = [
       { id: "sprung", halftones: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], example: 7 },
     ],
     directions: ["up", "down"],
+    blossoms: ["gaensebluemchen", "butterblume", "kornblume", "mohn"],
     roots: [60, 67],
     bloomsNeeded: 10,
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A round of the listening game: the Beet, the flowers (one for each Blüte needed), a button that plays the two tones,
+// A round of the listening game: the Beet, the bouquet (a blossom for each right answer), a button that plays the two tones,
 // the answers, and after an answer the feedback with a hint and buttons to compare. It shows the core's state, emits
 // the actions "heard", "answer", "next" and "again", and plays the tones itself (src/ui/audio.ts).
 import { computed, nextTick, ref, watch } from "vue";
@@ -8,6 +8,7 @@ import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
 import { levelOf, type State } from "../core/index.ts";
 import { playInterval } from "./audio.ts";
+import Bouquet from "./Bouquet.vue";
 import de from "../messages/de.json";
 
 const props = defineProps<{ state: State; lang: string }>();
@@ -16,9 +17,6 @@ const t = translator(de as Record<string, string>);
 
 const level = computed(() => levelOf(props.state.route));
 const playButton = ref<HTMLButtonElement | null>(null);
-const flowers = computed(() =>
-  Array.from({ length: props.state.bloomsNeeded }, (_, index) => index < props.state.blooms),
-);
 const correctName = computed(() => t(`answer.${props.state.task.correct}`));
 const chosenName = computed(() => (props.state.chosen === null ? "" : t(`answer.${props.state.chosen}`)));
 const hint = computed(() => t(`hint.${props.state.task.correct}.${props.state.chosen ?? ""}`));
@@ -63,31 +61,10 @@ watch(
   <section class="garden" :aria-label="t('app')">
     <h2 class="beet">{{ t(`level.${state.route}`) }}</h2>
 
-    <div class="flowers" role="img" :aria-label="t('blooms', { blooms: state.blooms, needed: state.bloomsNeeded })">
-      <svg
-        v-for="(open, index) in flowers"
-        :key="index"
-        viewBox="-16 -22 32 52"
-        class="flower"
-        :class="{ open }"
-        aria-hidden="true"
-      >
-        <line x1="0" y1="0" x2="0" y2="28" class="stem" />
-        <g v-if="open" class="bloom">
-          <circle cx="0" cy="-9" r="7" class="petal" />
-          <circle cx="-9" cy="0" r="7" class="petal" />
-          <circle cx="9" cy="0" r="7" class="petal" />
-          <circle cx="0" cy="9" r="7" class="petal" />
-          <circle cx="0" cy="0" r="5" class="heart" />
-        </g>
-        <g v-else>
-          <ellipse cx="0" cy="-3" rx="5" ry="8" class="bud" />
-          <ellipse cx="0" cy="-9" rx="2.5" ry="3.5" class="tip" />
-          <ellipse cx="-6" cy="18" rx="6" ry="2.5" class="leaf" transform="rotate(-25 -6 18)" />
-        </g>
-      </svg>
-    </div>
-    <p class="count" aria-hidden="true">{{ t("blooms", { blooms: state.blooms, needed: state.bloomsNeeded }) }}</p>
+    <Bouquet :bouquet="state.bouquet" :label="t('blooms', { blooms: state.blooms, needed: state.bloomsNeeded })" />
+    <p class="count" aria-hidden="true">
+      {{ t("blooms", { blooms: state.blooms, needed: state.bloomsNeeded }) }}
+    </p>
 
     <template v-if="state.done">
       <p class="result">{{ t("done", { needed: state.bloomsNeeded }) }}</p>
@@ -122,14 +99,7 @@ watch(
         </button>
       </div>
 
-      <div v-if="state.result === 'right'" class="feedback good">
-        <p>{{ t("right") }}</p>
-        <button type="button" class="primary" @click="emit('input', { kind: 'action', name: 'next' })">
-          {{ t("next") }}
-        </button>
-      </div>
-
-      <div v-else-if="state.result === 'wrong'" class="feedback bad">
+      <div v-if="state.result === 'wrong'" class="feedback bad">
         <p class="verdict">{{ t("wrong", { answer: correctName }) }}</p>
         <p>{{ hint }}</p>
         <div class="compare" role="group" :aria-label="t('compare')">
@@ -159,66 +129,6 @@ watch(
 .beet {
   margin: 0 0 0.75rem;
   font-size: 1.1rem;
-}
-
-.flowers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--leaf) 12%, var(--page-surface));
-}
-
-.flower {
-  width: 1.75rem;
-  height: 2.9rem;
-}
-
-.stem {
-  stroke: var(--leaf);
-  stroke-width: 3;
-}
-
-.petal {
-  fill: var(--petal);
-}
-
-.heart {
-  fill: var(--heart);
-}
-
-.bud {
-  fill: var(--leaf);
-}
-
-.tip {
-  fill: var(--petal);
-}
-
-.leaf {
-  fill: var(--leaf);
-}
-
-.bloom {
-  transform-origin: 0 0;
-  animation: bloom 0.5s ease-out;
-}
-
-@keyframes bloom {
-  from {
-    transform: scale(0.2);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bloom {
-    animation: none;
-  }
 }
 
 .count,
@@ -297,10 +207,6 @@ button:disabled {
 
 .feedback p {
   margin: 0;
-}
-
-.good {
-  background: color-mix(in srgb, var(--leaf) 18%, var(--page-surface));
 }
 
 .bad {

@@ -6,7 +6,7 @@ description: Use for any content work in this app - researching, writing, extend
 # Content guide of this app
 
 A listening game about musical intervals for Klasse 7/8 (Musik). Learners hear two tones and choose the interval.
-A right answer lets a flower bloom and gives a Blüte (point). Enough Blüten fill a Beet (level) and open the next.
+A right answer adds a blossom to the bouquet (a Blüte, the point). Enough Blüten fill a Beet (level) and open the next.
 Theme: blooming flowers. Model for the game feel: Typonaut (https://lernapps.net/apps/typonaut/), without space.
 
 ## Curriculum
@@ -39,8 +39,9 @@ Wording as in the map; do not reword.
   built: answers gleich, schritt, sprung; 10 Blüten.
 - A round is one task: the core draws a root tone and an interval from the Beet's allowed intervals (seed only), the
   UI plays the two tones after a click on "Anhören", the learner picks an answer.
-- Right: a flower blooms, one Blüte. Wrong: a hint, then both intervals can be played to compare; no deduction, no
-  time limit.
+- Right: a blossom opens in the bouquet (seen from above, like a firework: flash, ring, petals unfolding), no text,
+  and 1.6 s later (80 ticks of the core, `AUTO_NEXT_MS`) the next task comes by itself. Wrong: a hint, then both
+  sounds can be played to compare, and "Weiter" goes on; no deduction, no time limit.
 - Tone range (guess): listening roots C4 to G4; singing roots A3 to D4, so the target stays singable for children.
 - All learner texts in `src/messages/de.json`, never in code. German only, prepared for a second language.
 
@@ -70,7 +71,11 @@ Wording as in the map; do not reword.
 
 ## Figures
 
-- Own simple SVG drawings: flowers and Beete; no photos; no figures from books, films, games or brands.
+- The bouquet is drawn from above in SVG (`src/ui/Bouquet.vue`) from the blossoms of `src/data/blossoms.ts`: rings of
+  petals around a heart (count, length, width, colour). The blossoms of a Beet are listed in its `blossoms`; the
+  harder the Beet, the more spectacular they are (more rings, more petals). Beet 1: gaensebluemchen, butterblume,
+  kornblume, mohn. Blossoms are placed on a spiral out from the middle (golden angle), in the order of the answers.
+- No photos; no figures from books, films, games or brands.
 - Colours: clear, calm; flowers pink and yellow, soil and leaves green; no flashing; reduced motion is respected.
 - Every drawing has a text alternative.
 - Sketches of the screens: `.vibe/sketches/`.
@@ -86,7 +91,8 @@ Wording as in the map; do not reword.
 ## Adding a chapter or round
 
 1. Add the competency id and its wording from the map to this file.
-2. Add the Beet to `src/data/levels.ts` (allowed intervals, direction, task count, Blüten needed).
+2. Add the Beet to `src/data/levels.ts` (answers, directions, roots, `blossoms`, Blüten needed) and, for a harder
+   Beet, grander blossoms to `src/data/blossoms.ts`.
 3. Add the answer names (`answer.<id>`), the level name (`level.<route>`), the question (`question.<route>`) and a
    hint for every pair of answers (`hint.<right>.<chosen>`) to `src/messages/de.json`. A Beet with single intervals
    also needs the interval table `src/data/intervals.ts` (13 intervals, half steps).

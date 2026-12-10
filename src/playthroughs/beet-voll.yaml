@@ -1,33 +1,48 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
-# Beet 1 with seed 1: ten right answers, each after hearing the tones, fill the Beet; the tenth answer ends it, and
-# "again" starts a new round. Each step is one task: hear, answer right, go on.
+# Beet 1 with seed 1: ten right answers, each after hearing the tones, fill the Beet. A right answer needs no
+# "next": 80 ticks (1.6 s) later the next task comes by itself. The tenth answer ends the Beet, no task follows, and
+# "again" starts a new round.
 route: beet-1
 seed: 1
 steps:
-  - inputs:
-      [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }, { kind: action, name: next }]
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }]
+    ticks: 80
     state: { blooms: 1, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: sprung }, { kind: action, name: next }]
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }]
+    ticks: 80
     state: { blooms: 2, result: open, heard: false, done: false }
-  - inputs:
-      [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }, { kind: action, name: next }]
-    state: { blooms: 3, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }, { kind: action, name: next }]
-    state: { blooms: 4, result: open, heard: false, done: false }
-  - inputs:
-      [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }, { kind: action, name: next }]
-    state: { blooms: 5, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }, { kind: action, name: next }]
-    state: { blooms: 6, result: open, heard: false, done: false }
-  - inputs:
-      [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }, { kind: action, name: next }]
-    state: { blooms: 7, result: open, heard: false, done: false }
-  - inputs:
-      [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }, { kind: action, name: next }]
-    state: { blooms: 8, result: open, heard: false, done: false }
-  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: sprung }, { kind: action, name: next }]
-    state: { blooms: 9, result: open, heard: false, done: false }
+    announce: "Richtig!"
   - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }]
+    ticks: 80
+    state: { blooms: 3, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }]
+    ticks: 80
+    state: { blooms: 4, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }]
+    ticks: 80
+    state: { blooms: 5, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: sprung }]
+    ticks: 80
+    state: { blooms: 6, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }]
+    ticks: 80
+    state: { blooms: 7, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }]
+    ticks: 80
+    state: { blooms: 8, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: schritt }]
+    ticks: 80
+    state: { blooms: 9, result: open, heard: false, done: false }
+    announce: "Richtig!"
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: gleich }]
+    ticks: 200
     state: { blooms: 10, result: right, done: true }
     announce: "Das Beet ist voll! Alle 10 Blumen blühen."
   - inputs: [{ kind: action, name: again }]

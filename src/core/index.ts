@@ -1,9 +1,13 @@
 // The app's logic: a round of the listening game. The core draws a task (two tones as a root, a distance and a
-// direction) from the seed, takes the learner's inputs and keeps the Blüten of the Beet. It plays no sound: the
-// user interface plays the tones of the task. Pure TypeScript without DOM; the runtime keeps the state and calls
-// start and step (@lernapps/app-templates/interactive).
+// direction) from the seed, takes the learner's inputs, keeps the bouquet (one blossom for each right answer) and
+// moves on by itself a moment after a right answer. It plays no sound: the user interface plays the tones of the
+// task. Pure TypeScript without DOM; the runtime keeps the state and calls start, step and tick
+// (@lernapps/app-templates/interactive).
 import type { Input } from "@lernapps/app-templates/interactive";
 import { LEVELS, type Direction, type Level } from "../data/levels.ts";
+
+/** How long a right answer stays on screen before the next task, in milliseconds: the time a blossom needs to open. */
+export const AUTO_NEXT_MS = 1600;
 
 export interface Task {
   /** The first tone as a MIDI note number. */
@@ -13,6 +17,14 @@ export interface Task {
   direction: Direction;
   /** The id of the right answer. */
   correct: string;
+}
+
+/** A blossom of the bouquet: its kind (src/data/blossoms.ts), its place in the 100 × 100 meadow and its turn. */
+export interface Bloom {
+  kind: string;
+  x: number;
+  y: number;
+  turn: number;
 }
 
 export interface State {
@@ -26,9 +38,14 @@ export interface State {
   /** The answer the learner chose; null while the task is open. */
   chosen: string | null;
   result: "open" | "right" | "wrong";
-  /** The Blüten of this Beet so far. */
+  /** The bouquet: one blossom for each right answer of this Beet. */
+  bouquet: Bloom[];
+  /** How many blossoms the bouquet has: the Blüten of this Beet so far. */
   blooms: number;
+  /** The blossoms that fill the Beet. */
   bloomsNeeded: number;
+  /** Milliseconds since the right answer, while the next task waits. */
+  wait: number;
   /** The Beet is full. */
   done: boolean;
 }
@@ -46,19 +63,46 @@ function next(rng: number): { rng: number; value: number } {
   return { rng: moved, value: ((t ^ (t >>> 14)) >>> 0) / 4294967296 };
 }
 
+/** One item of `items` and the generator state after drawing it. */
+function pick<T>(items: readonly T[], rng: number): { item: T; rng: number } {
+  const drawn = next(rng);
+  return { item: items[Math.floor(drawn.value * items.length)] as T, rng: drawn.rng };
+}
+
 /** A task of the Beet and the generator state after drawing it. */
 function draw(level: Level, rng: number): { task: Task; rng: number } {
-  const pick = <T>(items: readonly T[]): T => {
-    const drawn = next(rng);
-    rng = drawn.rng;
-    return items[Math.floor(drawn.value * items.length)] as T;
-  };
-  const answer = pick(level.answers);
-  const halftones = pick(answer.halftones);
-  const direction = pick(level.directions);
+  const answer = pick(level.answers, rng);
+  const halftones = pick(answer.item.halftones, answer.rng);
+  const direction = pick(level.directions, halftones.rng);
   const [low, high] = level.roots;
-  const root = low + Math.floor(pick(Array.from({ length: high - low + 1 }, (_, i) => i)));
-  return { task: { root, halftones, direction, correct: answer.id }, rng };
+  const root = pick(
+    Array.from({ length: high - low + 1 }, (_, i) => low + i),
+    direction.rng,
+  );
+  return {
+    task: { root: root.item, halftones: halftones.item, direction: direction.item, correct: answer.item.id },
+    rng: root.rng,
+  };
+}
+
+/** The golden angle in degrees: successive blossoms fall around the centre like the seeds of a sunflower. */
+const GOLDEN_ANGLE = 137.508;
+
+/** The place of the blossom number `index` (from 0) in the meadow: a spiral out from the middle, rounded to 0.1. */
+function place(index: number): { x: number; y: number } {
+  const radius = 9 * Math.sqrt(index + 0.5);
+  const angle = (index * GOLDEN_ANGLE * Math.PI) / 180;
+  return {
+    x: Math.round((50 + radius * Math.cos(angle)) * 10) / 10,
+    y: Math.round((50 + radius * Math.sin(angle)) * 10) / 10,
+  };
+}
+
+/** The blossom for the right answer number `index` and the generator state after drawing it. */
+function bloom(level: Level, index: number, rng: number): { bloom: Bloom; rng: number } {
+  const kind = pick(level.blossoms, rng);
+  const turn = next(kind.rng);
+  return { bloom: { kind: kind.item, ...place(index), turn: Math.round(turn.value * 360) }, rng: turn.rng };
 }
 
 export function start(seed: number, route: string = LEVELS[0]?.route ?? ""): State {
@@ -72,10 +116,18 @@ export function start(seed: number, route: string = LEVELS[0]?.route ?? ""): Sta
     heard: false,
     chosen: null,
     result: "open",
+    bouquet: [],
     blooms: 0,
     bloomsNeeded: level.bloomsNeeded,
+    wait: 0,
     done: false,
   };
+}
+
+/** The next task after an answer: the state with a new task, nothing heard, nothing chosen. */
+function advance(state: State): State {
+  const drawn = draw(levelOf(state.route), state.rng);
+  return { ...state, rng: drawn.rng, task: drawn.task, heard: false, chosen: null, result: "open", wait: 0 };
 }
 
 export function step(state: State, input: Input): State {
@@ -87,16 +139,27 @@ export function step(state: State, input: Input): State {
     if (state.result !== "open" || !state.heard || typeof chosen !== "string") return state;
     if (!level.answers.some((answer) => answer.id === chosen)) return state;
     if (chosen !== state.task.correct) return { ...state, chosen, result: "wrong" };
-    const blooms = state.blooms + 1;
-    return { ...state, chosen, result: "right", blooms, done: blooms >= state.bloomsNeeded };
+    const grown = bloom(level, state.bouquet.length, state.rng);
+    const bouquet = [...state.bouquet, grown.bloom];
+    return {
+      ...state,
+      chosen,
+      result: "right",
+      bouquet,
+      blooms: bouquet.length,
+      rng: grown.rng,
+      wait: 0,
+      done: bouquet.length >= state.bloomsNeeded,
+    };
   }
-  if (input.name === "next") {
-    if (state.result === "open" || state.done) return state;
-    const drawn = draw(level, state.rng);
-    return { ...state, rng: drawn.rng, task: drawn.task, heard: false, chosen: null, result: "open" };
-  }
-  if (input.name === "again") {
-    return state.done ? start(state.rng, state.route) : state;
-  }
+  if (input.name === "next") return state.result === "open" || state.done ? state : advance(state);
+  if (input.name === "again") return state.done ? start(state.rng, state.route) : state;
   return state;
+}
+
+/** Time passes: a moment after a right answer the next task comes by itself; after a wrong one it waits for "next". */
+export function tick(state: State, dt: number): State {
+  if (state.result !== "right" || state.done) return state;
+  const wait = state.wait + dt;
+  return wait >= AUTO_NEXT_MS ? advance(state) : { ...state, wait };
 }

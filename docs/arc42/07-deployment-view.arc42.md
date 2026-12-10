@@ -187,7 +187,7 @@ hosts: bb-shell, bb-interactive-core, bb-interactive-ui, bb-interactive-data, bb
 
 ## The app's own parts in the browser
 
-The round logic, the garden component and the tone player run in the learner's browser on the app
+The round logic, the garden component, the bouquet component and the tone player run in the learner's browser on the app
 page; the tones are made there with Web Audio, and nothing is sent anywhere.
 
 ```arc42
@@ -196,7 +196,7 @@ id: dn-app-parts
 title: The app's own parts
 type: container
 parent: dn-interactive-app-page
-hosts: bb-round-logic, bb-garden, bb-audio
+hosts: bb-round-logic, bb-garden, bb-bouquet, bb-audio
 :::
 ```
 

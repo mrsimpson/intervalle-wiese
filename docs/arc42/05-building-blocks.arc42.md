@@ -780,7 +780,7 @@ protocol: Vue props and events
 
 ### Garden component
 
-Shows the Beet, the flowers, the answers and the feedback with the hint. It turns presses into inputs for the core,
+Shows the Beet, the bouquet, the answers and the feedback with the hint. It turns presses into inputs for the core,
 plays the tones through the tone player and announces the result. It keeps no game state.
 
 ```arc42
@@ -789,8 +789,37 @@ id: bb-garden
 title: Garden component
 technology: Vue single-file component
 parent: bb-interactive-ui
-requires: if-a11y, if-translator, if-messages, if-audio
+requires: if-a11y, if-translator, if-messages, if-audio, if-bouquet
 path: src/ui/App.vue
+:::
+```
+
+### Bouquet component
+
+Draws the bouquet seen from above: a meadow and one blossom for each right answer. A new blossom opens like a
+firework, a flash and a ring and then the petals unfolding; the blossoms come from the blossom data.
+
+```arc42
+:::building-block
+id: bb-bouquet
+title: Bouquet component
+technology: Vue single-file component, SVG
+parent: bb-interactive-ui
+path: src/ui/Bouquet.vue
+:::
+```
+
+#### Bouquet component interface
+
+The garden component hands the bouquet of the state to this component, which only draws it.
+
+```arc42
+:::interface
+id: if-bouquet
+title: Bouquet props (bouquet, label)
+provider: bb-bouquet
+protocol: Vue props
+path: src/ui/Bouquet.vue
 :::
 ```
 
@@ -835,8 +864,10 @@ notation: mermaid
 flowchart TB
     subgraph bb-interactive-ui["UI"]
         bb-garden["Garden component"]
+        bb-bouquet["Bouquet component"]
         bb-audio["Tone player"]
     end
+    bb-garden -->|"if-bouquet"| bb-bouquet
     bb-garden -->|"if-audio"| bb-audio
 ```
 
