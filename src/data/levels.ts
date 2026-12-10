@@ -28,6 +28,8 @@ export interface Level {
   readonly modes: readonly Mode[];
   /** The answers name an interval with its second name too ("Kleine Terz (auch: übermäßige Sekunde)"). */
   readonly enharmonic: boolean;
+  /** The learner sings the second tone into the microphone instead of choosing an answer. */
+  readonly sing: boolean;
   /** The ids of the blossoms (src/data/blossoms.ts) that a right answer of this Beet gives; harder Beete, grander ones. */
   readonly blossoms: readonly string[];
   /** The lowest and highest root tone (MIDI note numbers) for listening. */
@@ -58,6 +60,7 @@ export const LEVELS: readonly Level[] = [
     directions: ["up", "down"],
     modes: ["melodic"],
     enharmonic: false,
+    sing: false,
     blossoms: ["gaensebluemchen", "butterblume", "kornblume", "mohn"],
     roots: [60, 67],
     bloomsNeeded: 10,
@@ -83,6 +86,7 @@ export const LEVELS: readonly Level[] = [
     directions: ["up", "down"],
     modes: ["melodic"],
     enharmonic: false,
+    sing: false,
     blossoms: ["aster", "kosmee", "tagetes"],
     roots: [60, 67],
     bloomsNeeded: 12,
@@ -95,8 +99,22 @@ export const LEVELS: readonly Level[] = [
     directions: ["up", "down"],
     modes: ["melodic", "harmonic"],
     enharmonic: true,
+    sing: false,
     blossoms: ["dahlie", "sonnenblume", "strahlenblume"],
     roots: [57, 69],
     bloomsNeeded: 15,
+  },
+  {
+    route: "beet-singen",
+    opensAfter: "beet-3",
+    competencies: ["intervalle-erkennen-singen"],
+    answers: intervalAnswers(["grosse-sekunde", "kleine-terz", "grosse-terz", "quarte", "quinte", "oktave"]),
+    directions: ["up"],
+    modes: ["melodic"],
+    enharmonic: false,
+    sing: true,
+    blossoms: ["dahlie", "sonnenblume", "strahlenblume"],
+    roots: [57, 62],
+    bloomsNeeded: 8,
   },
 ];

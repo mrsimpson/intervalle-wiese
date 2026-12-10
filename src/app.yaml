@@ -28,3 +28,6 @@ routes:
   - id: beet-3
     title: Beet 3
     description: Alle Intervalle, auch mit zweitem Namen
+  - id: beet-singen
+    title: Beet Singen
+    description: Den Ton hören und das Intervall singen

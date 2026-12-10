@@ -90,5 +90,21 @@
   "hint.tritonus.quinte": "Der Tritonus ist einen Halbton kleiner als die Quinte: 6 statt 7 Halbtöne. Er klingt unruhig, die Quinte klingt ruhig.",
   "hint.quarte.tritonus": "Die Quarte ist einen Halbton kleiner als der Tritonus: 5 statt 6 Halbtöne.",
   "hint.quinte.tritonus": "Die Quinte ist einen Halbton größer als der Tritonus: 7 statt 6 Halbtöne.",
-  "wrong.harmonic": "Beide Töne erklangen gleichzeitig. Hör genau auf den Abstand."
+  "wrong.harmonic": "Beide Töne erklangen gleichzeitig. Hör genau auf den Abstand.",
+  "level.beet-singen": "Beet Singen · Töne treffen",
+  "question.beet-singen": "Ein Ton erklingt. Singe darüber: {answer}. Du darfst in deiner Stimmlage singen, auch eine Oktave höher oder tiefer.",
+  "playRoot": "Ton anhören",
+  "singButton": "Jetzt singen",
+  "singListening": "Ich höre zu … Singe und halte den Ton.",
+  "singFirst": "Höre zuerst den Ton.",
+  "singPrivacy": "Das Mikrofon arbeitet nur in deinem Browser. Nichts wird aufgenommen, gespeichert oder gesendet.",
+  "mic.blocked": "Das Mikrofon ist nicht erlaubt. Erlaube es im Browser, oder übe in den anderen Beeten weiter.",
+  "mic.unsupported": "Dein Browser kann das Mikrofon hier nicht nutzen. Übe in den anderen Beeten weiter.",
+  "mic.silent": "Ich habe nichts gehört. Singe lauter oder näher am Mikrofon und halte den Ton.",
+  "singMiss": "Noch nicht getroffen.",
+  "sing.hoch": "Dein Ton war {size} zu hoch. Singe ihn etwas tiefer.",
+  "sing.tief": "Dein Ton war {size} zu tief. Singe ihn etwas höher.",
+  "sing.small": "ein bisschen",
+  "sing.big": "deutlich",
+  "singTarget": "So klingt das Ziel"
 }

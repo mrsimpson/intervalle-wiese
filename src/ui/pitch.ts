@@ -1,0 +1,106 @@
+// Listens to the microphone while the learner sings and tells how far the sung tone is from the target. Everything
+// happens in the browser: the sound is analysed in short pieces and thrown away, nothing is recorded, stored or sent.
+// The microphone is asked for only when the learner presses the sing button.
+
+const LOWEST_HZ = 70;
+const HIGHEST_HZ = 1000;
+/** A tone counts as sung when this many pieces in a row agree within `STEADY_CENTS`. */
+const STEADY_PIECES = 8;
+const STEADY_CENTS = 40;
+/** The quietest sound (root mean square, 0 to 1) that counts as singing. */
+const QUIET = 0.01;
+const LISTEN_SECONDS = 8;
+
+/** The frequency in Hz of the tone in `samples`, or null when it is too quiet or has no clear pitch. */
+export function detectPitch(samples: Float32Array, sampleRate: number): number | null {
+  let energy = 0;
+  for (const value of samples) energy += value * value;
+  if (Math.sqrt(energy / samples.length) < QUIET) return null;
+
+  const minLag = Math.floor(sampleRate / HIGHEST_HZ);
+  const maxLag = Math.min(Math.floor(sampleRate / LOWEST_HZ), samples.length >> 1);
+  const length = samples.length - maxLag;
+  // Normalised autocorrelation: 1 means the sound repeats itself exactly after `lag` samples.
+  const correlation = new Float32Array(maxLag + 2);
+  for (let lag = minLag - 1; lag <= maxLag + 1; lag++) {
+    let sum = 0;
+    let a = 0;
+    let b = 0;
+    for (let i = 0; i < length; i++) {
+      const x = samples[i] ?? 0;
+      const y = samples[i + lag] ?? 0;
+      sum += x * y;
+      a += x * x;
+      b += y * y;
+    }
+    correlation[lag] = a * b > 0 ? sum / Math.sqrt(a * b) : 0;
+  }
+  // The first clear peak is the fundamental; later peaks are its multiples.
+  let best = -1;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    const here = correlation[lag] ?? 0;
+    if (here > 0.9 && here >= (correlation[lag - 1] ?? 0) && here >= (correlation[lag + 1] ?? 0)) {
+      best = lag;
+      break;
+    }
+  }
+  if (best < 0) return null;
+  const before = correlation[best - 1] ?? 0;
+  const here = correlation[best] ?? 0;
+  const after = correlation[best + 1] ?? 0;
+  const bend = before - 2 * here + after;
+  const shift = bend === 0 ? 0 : (0.5 * (before - after)) / bend;
+  return sampleRate / (best + shift);
+}
+
+/** How far `hz` is from the target tone (MIDI note number) in cents, in any octave: from -600 to +600, + is too high. */
+export function centsFromTarget(hz: number, target: number): number {
+  const note = 69 + 12 * Math.log2(hz / 440);
+  const folded = ((((note - target + 6) % 12) + 12) % 12) - 6;
+  return Math.round(folded * 100);
+}
+
+export type Listening =
+  | { kind: "sung"; hz: number }
+  | { kind: "silent" }
+  | { kind: "blocked" }
+  | { kind: "unsupported" };
+
+/** Listens (to the media devices of the browser, handed over by the component) until the learner has held one tone steadily, or for a few seconds, then lets go of the microphone. */
+export async function listen(devices: MediaDevices | undefined): Promise<Listening> {
+  if (devices?.getUserMedia === undefined) return { kind: "unsupported" };
+  let stream: MediaStream;
+  try {
+    stream = await devices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+  } catch {
+    return { kind: "blocked" };
+  }
+  const context = new AudioContext();
+  try {
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 4096;
+    context.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    const recent: number[] = [];
+    const end = performance.now() + LISTEN_SECONDS * 1000;
+    while (performance.now() < end) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      analyser.getFloatTimeDomainData(samples);
+      const hz = detectPitch(samples, context.sampleRate);
+      const last = recent[recent.length - 1];
+      if (hz === null || (last !== undefined && Math.abs(1200 * Math.log2(hz / last)) > STEADY_CENTS))
+        recent.length = 0;
+      if (hz !== null) recent.push(hz);
+      if (recent.length >= STEADY_PIECES) {
+        const sorted = [...recent].sort((a, b) => a - b);
+        return { kind: "sung", hz: sorted[sorted.length >> 1] ?? hz ?? 0 };
+      }
+    }
+    return { kind: "silent" };
+  } finally {
+    for (const track of stream.getTracks()) track.stop();
+    void context.close();
+  }
+}

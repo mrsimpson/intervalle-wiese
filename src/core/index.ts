@@ -13,6 +13,9 @@ export const MEADOW_ROUTE = "wiese";
 export const MEADOW_MAX = 90;
 
 /** How long a right answer stays on screen before the next task, in milliseconds: the time a blossom needs to open. */
+/** How far a sung tone may be from the target and still count, in cents (100 cents = one half step). */
+export const SING_TOLERANCE_CENTS = 50;
+
 export const AUTO_NEXT_MS = 1600;
 
 export interface Task {
@@ -59,6 +62,8 @@ export interface State {
   heard: boolean;
   /** The answer the learner chose; null while the task is open. */
   chosen: string | null;
+  /** In a singing Beet: how far the last sung tone was from the target, in cents (+ too high); null before a try. */
+  sung: number | null;
   result: "open" | "right" | "wrong";
   /** The bouquet: one blossom for each right answer of this Beet. */
   bouquet: Bloom[];
@@ -150,6 +155,7 @@ export function start(seed: number, route: string = MEADOW_ROUTE): State {
     task: first.task,
     heard: false,
     chosen: null,
+    sung: null,
     result: "open",
     bouquet: [],
     blooms: 0,
@@ -162,7 +168,16 @@ export function start(seed: number, route: string = MEADOW_ROUTE): State {
 /** The next task after an answer: the state with a new task, nothing heard, nothing chosen. */
 function advance(state: State): State {
   const drawn = draw(levelOf(state.route), state.rng);
-  return { ...state, rng: drawn.rng, task: drawn.task, heard: false, chosen: null, result: "open", wait: 0 };
+  return {
+    ...state,
+    rng: drawn.rng,
+    task: drawn.task,
+    heard: false,
+    chosen: null,
+    sung: null,
+    result: "open",
+    wait: 0,
+  };
 }
 
 /** Whether `value` is a list of blossoms as the device keeps them. */
@@ -195,6 +210,25 @@ function restore(state: State, value: unknown): State {
   };
 }
 
+/** The state after a right answer: a blossom for the bouquet and the meadow, and the Beet filled when it is full. */
+function award(state: State, level: Level, chosen: string): State {
+  const grown = bloom(level, state.bouquet.length, state.rng);
+  const bouquet = [...state.bouquet, grown.bloom];
+  const done = bouquet.length >= state.bloomsNeeded;
+  return {
+    ...state,
+    chosen,
+    result: "right",
+    bouquet,
+    blooms: bouquet.length,
+    meadow: [...state.meadow, { kind: grown.bloom.kind, turn: grown.bloom.turn }].slice(-MEADOW_MAX),
+    completed: done && !state.completed.includes(state.route) ? [...state.completed, state.route] : state.completed,
+    rng: grown.rng,
+    wait: 0,
+    done,
+  };
+}
+
 export function step(state: State, input: Input): State {
   if (input.kind !== "action") return state;
   if (input.name === "restore") return restore(state, input.value);
@@ -203,24 +237,18 @@ export function step(state: State, input: Input): State {
   if (input.name === "heard") return state.heard ? state : { ...state, heard: true };
   if (input.name === "answer") {
     const chosen = input.value;
-    if (state.result !== "open" || !state.heard || typeof chosen !== "string") return state;
+    if (level.sing || state.result !== "open" || !state.heard || typeof chosen !== "string") return state;
     if (!level.answers.some((answer) => answer.id === chosen)) return state;
     if (chosen !== state.task.correct) return { ...state, chosen, result: "wrong" };
-    const grown = bloom(level, state.bouquet.length, state.rng);
-    const bouquet = [...state.bouquet, grown.bloom];
-    const done = bouquet.length >= state.bloomsNeeded;
-    return {
-      ...state,
-      chosen,
-      result: "right",
-      bouquet,
-      blooms: bouquet.length,
-      meadow: [...state.meadow, { kind: grown.bloom.kind, turn: grown.bloom.turn }].slice(-MEADOW_MAX),
-      completed: done && !state.completed.includes(state.route) ? [...state.completed, state.route] : state.completed,
-      rng: grown.rng,
-      wait: 0,
-      done,
-    };
+    return award(state, level, chosen);
+  }
+  if (input.name === "sung") {
+    const cents = input.value;
+    if (!level.sing || state.result !== "open" || !state.heard) return state;
+    if (typeof cents !== "number" || !Number.isFinite(cents) || Math.abs(cents) > 600) return state;
+    const rounded = Math.round(cents);
+    if (Math.abs(rounded) <= SING_TOLERANCE_CENTS) return award({ ...state, sung: rounded }, level, state.task.correct);
+    return { ...state, sung: rounded, chosen: rounded > 0 ? "hoch" : "tief", result: "wrong" };
   }
   if (input.name === "next") return state.result === "open" || state.done ? state : advance(state);
   if (input.name === "again") {

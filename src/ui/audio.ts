@@ -40,3 +40,8 @@ export function playInterval(root: number, halftones: number, direction: Directi
     oscillator.stop(begin + TONE_SECONDS + 0.05);
   });
 }
+
+/** Plays one tone, as the start of a singing task. Called from a button press only. */
+export function playTone(note: number): void {
+  playInterval(note, 0, "up", "harmonic");
+}

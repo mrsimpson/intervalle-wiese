@@ -121,3 +121,14 @@ Wording as in the map; do not reword.
 - Equal temperament makes übermäßig/vermindert sound like another interval, so the answers carry both names
   (`answer.also.*`); the half steps decide what is right. Do not add a Beet 3 answer for each spelling.
 - Blossoms dahlie, sonnenblume, strahlenblume have a glow and sparks (`glow`, `sparks` in `src/data/blossoms.ts`).
+
+## Beet Singen
+
+- `beet-singen` opens after Beet 3: the app plays the root tone, the learner sings the named interval above it
+  (grosse Sekunde, kleine/grosse Terz, Quarte, Quinte, Oktave; 8 Blüten).
+- Singing is measured in the browser (`src/ui/pitch.ts`, autocorrelation, any octave counts). Nothing is recorded,
+  stored or sent; the microphone is asked for only when the learner presses the sing button. Mic blocked or missing:
+  the other Beete work as before and a message says so.
+- The core knows only the action `sung` (value: cents from the target, -600 to 600); within 50 cents is a hit
+  (`SING_TOLERANCE_CENTS`), else `chosen` is "hoch" or "tief". The `answer` action does nothing in a singing Beet.
+- Tested with a fake microphone (Chromium `--use-file-for-fake-audio-capture`); the artifact preview blocks the mic.

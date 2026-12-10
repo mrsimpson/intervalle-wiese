@@ -4,7 +4,7 @@
 archetype: interactive
 phase: code
 prePushFailures: 0
-failedChecks: { checks-pass: 7 }
+failedChecks: { checks-pass: 9 }
 ---
 
 # Plan: lernapp, first version
@@ -201,7 +201,7 @@ Inhalt auf die Art `interactive` abgebildet:
 - [x] Beet-Übersicht und Startseite: zeigt die Beete mit Blüten und was geöffnet ist, Lernstand auf dem Gerät speichern; die statische Startseite erklärt, was geübt wird, für wen und wie man beginnt.
 - [x] Beet 2: bekannte Intervalle von Prime bis Oktave (rein, groß, klein), aufwärts und abwärts; zeigt die Verwechslungshinweise für Quarte/Quinte und große/kleine Terz.
 - [x] Beet 3: alle Intervalle inkl. übermäßig und vermindert (Tritonus); zeigt die Halbton-Hilfe und die Herausforderung.
-- [ ] Beet Singen: Mikrofon im Browser prüfen (nichts speichern oder senden); trägt es, Singrunde mit Rückmeldung zu hoch/zu tief/getroffen, sonst Beet entfällt und der Plan hält fest, warum.
+- [x] Beet Singen: Mikrofon im Browser prüfen (nichts speichern oder senden); trägt es, Singrunde mit Rückmeldung zu hoch/zu tief/getroffen, sonst Beet entfällt und der Plan hält fest, warum.
 - [ ] Durchläufe je Beet (richtig bis Beet geöffnet, falsche Antwort mit Hinweis) und Barrierefreiheit: Tastatur, 360 px, reduzierte Bewegung, Textalternativen der Blumen.
 <!-- tasks: pages (5 added): the other pages or screens, after the pattern -->
 - [ ] Update the content guide so that it describes the app as built (`app-content-matches`).

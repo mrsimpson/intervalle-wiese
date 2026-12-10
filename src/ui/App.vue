@@ -9,7 +9,8 @@ import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
 import { layoutMeadow, levelOf, type MeadowBloom, type State } from "../core/index.ts";
 import { LEVELS } from "../data/levels.ts";
-import { playInterval } from "./audio.ts";
+import { playInterval, playTone } from "./audio.ts";
+import { centsFromTarget, listen } from "./pitch.ts";
 import Bouquet from "./Bouquet.vue";
 import { hintFor } from "./hint.ts";
 import { meadowImage } from "./meadow-image.ts";
@@ -41,7 +42,12 @@ function restore(): void {
       value: { meadow: saved.meadow.map(({ kind, turn }) => ({ kind, turn })), completed: saved.completed },
     });
 }
-onMounted(restore);
+/** The browser's media devices, taken once the page is in the browser (the build renders without one). */
+const devices = ref<MediaDevices | undefined>(undefined);
+onMounted(() => {
+  devices.value = navigator.mediaDevices;
+  restore();
+});
 watch([() => props.state.route, () => props.state.seed], restore);
 // Only a meadow with blossoms is saved: a fresh state of a new Beet is empty until the core has restored the kept one.
 watch([() => props.state.meadow, () => props.state.completed], ([meadow, completed]) => {
@@ -87,7 +93,9 @@ function label(id: string): string {
 const correctName = computed(() => t(`answer.${props.state.task.correct}`));
 const chosenName = computed(() => (props.state.chosen === null ? "" : t(`answer.${props.state.chosen}`)));
 const hint = computed(() =>
-  hintFor(de as Record<string, string>, t, level.value, props.state.task.correct, props.state.chosen ?? ""),
+  level.value.sing
+    ? ""
+    : hintFor(de as Record<string, string>, t, level.value, props.state.task.correct, props.state.chosen ?? ""),
 );
 const chosenExample = computed(
   () => level.value.answers.find((answer) => answer.id === props.state.chosen)?.example ?? 0,
@@ -95,13 +103,45 @@ const chosenExample = computed(
 
 function play(): void {
   const { task } = props.state;
-  playInterval(task.root, task.halftones, task.direction, task.mode);
+  if (level.value.sing) playTone(task.root);
+  else playInterval(task.root, task.halftones, task.direction, task.mode);
   emit("input", { kind: "action", name: "heard" });
 }
 
 function playChosen(): void {
   playInterval(props.state.task.root, chosenExample.value, props.state.task.direction, props.state.task.mode);
 }
+
+/** The target tone of a singing task, as the start of the comparison after a miss. */
+function playTarget(): void {
+  const { task } = props.state;
+  playInterval(task.root, task.halftones, task.direction, "melodic");
+}
+
+const listening = ref(false);
+const micProblem = ref("");
+/** Listens to the singing and hands the core how far it was from the target (nothing is kept). */
+async function sing(): Promise<void> {
+  if (listening.value) return;
+  const { task } = props.state;
+  micProblem.value = "";
+  listening.value = true;
+  announce(t("singListening"));
+  const heard = await listen(devices.value);
+  listening.value = false;
+  if (heard.kind === "sung") {
+    emit("input", { kind: "action", name: "sung", value: centsFromTarget(heard.hz, task.root + task.halftones) });
+  } else {
+    micProblem.value = t(heard.kind === "silent" ? "mic.silent" : `mic.${heard.kind}`);
+    announce(micProblem.value);
+  }
+}
+/** The feedback after a miss of a singing task. */
+const singHint = computed(() => {
+  const { sung, chosen } = props.state;
+  if (sung === null || (chosen !== "hoch" && chosen !== "tief")) return "";
+  return t(`sing.${chosen}`, { size: t(Math.abs(sung) >= 100 ? "sing.big" : "sing.small") });
+});
 
 function answer(id: string): void {
   emit("input", { kind: "action", name: "answer", value: id });
@@ -111,7 +151,12 @@ watch([() => props.state.result, () => props.state.blooms, () => props.state.don
   const { state } = props;
   if (state.done) announce(t("done", { needed: state.bloomsNeeded }));
   else if (state.result === "right") announce(t("right"));
-  else if (state.result === "wrong") announce(`${t("wrong", { answer: correctName.value })} ${hint.value}`);
+  else if (state.result === "wrong")
+    announce(
+      level.value.sing
+        ? `${t("singMiss")} ${singHint.value}`
+        : `${t("wrong", { answer: correctName.value })} ${hint.value}`,
+    );
 });
 
 watch(
@@ -187,13 +232,34 @@ watch(
     </template>
 
     <template v-else>
-      <p class="question">{{ t(`question.${state.route}`) }}</p>
+      <p class="question">{{ t(`question.${state.route}`, { answer: correctName }) }}</p>
       <button ref="playButton" type="button" class="primary play" @click="play">
-        ▶ {{ state.heard ? t("playAgain") : t("play") }}
+        ▶ {{ level.sing ? t("playRoot") : state.heard ? t("playAgain") : t("play") }}
       </button>
-      <p v-if="!state.heard" class="note">{{ t("hearFirst") }}</p>
+      <p v-if="!state.heard" class="note">{{ level.sing ? t("singFirst") : t("hearFirst") }}</p>
 
-      <div class="answers" role="group" :aria-label="t('answers')">
+      <template v-if="level.sing">
+        <button
+          type="button"
+          class="primary sing"
+          :disabled="!state.heard || state.result !== 'open' || listening"
+          @click="sing"
+        >
+          🎤 {{ listening ? t("singListening") : t("singButton") }}
+        </button>
+        <p class="note">{{ t("singPrivacy") }}</p>
+        <p v-if="micProblem !== ''" class="note" role="alert">{{ micProblem }}</p>
+        <div v-if="state.result === 'wrong'" class="feedback bad">
+          <p class="verdict">{{ t("singMiss") }}</p>
+          <p>{{ singHint }}</p>
+          <button type="button" class="secondary" @click="playTarget">▶ {{ t("singTarget") }}</button>
+          <button type="button" class="primary" @click="emit('input', { kind: 'action', name: 'next' })">
+            {{ t("next") }}
+          </button>
+        </div>
+      </template>
+
+      <div v-else class="answers" role="group" :aria-label="t('answers')">
         <button
           v-for="option in level.answers"
           :key="option.id"
@@ -212,7 +278,7 @@ watch(
         </button>
       </div>
 
-      <div v-if="state.result === 'wrong'" class="feedback bad">
+      <div v-if="!level.sing && state.result === 'wrong'" class="feedback bad">
         <p class="verdict">{{ t("wrong", { answer: correctName }) }}</p>
         <p>{{ hint }}</p>
         <div class="compare" role="group" :aria-label="t('compare')">
@@ -284,7 +350,8 @@ button:disabled {
   color: inherit;
 }
 
-.play {
+.play,
+.sing {
   width: 100%;
   font-size: 1.1rem;
 }
