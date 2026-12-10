@@ -29,8 +29,17 @@ const angle = (index: number, count: number): number => (index * 360) / count;
       class="blossom"
       :transform="`translate(${bloom.x} ${bloom.y}) rotate(${bloom.turn})`"
     >
+      <circle v-if="blossomOf(bloom.kind).glow" class="glow" r="22" :fill="blossomOf(bloom.kind).glow" />
       <circle class="flash" r="4" />
       <circle class="ring" r="3" />
+      <circle
+        v-for="spark in blossomOf(bloom.kind).sparks ?? 0"
+        :key="`spark-${spark}`"
+        class="spark"
+        r="0.9"
+        :fill="blossomOf(bloom.kind).glow ?? '#fff'"
+        :style="{ '--angle': `${angle(spark - 1, blossomOf(bloom.kind).sparks ?? 1)}deg` }"
+      />
       <g v-for="(layer, ring) in blossomOf(bloom.kind).layers" :key="ring" :transform="`rotate(${layer.offset ?? 0})`">
         <g v-for="petal in layer.count" :key="petal" :transform="`rotate(${angle(petal - 1, layer.count)})`">
           <ellipse
@@ -93,6 +102,45 @@ const angle = (index: number, count: number): number => (index * 360) / count;
   animation: ring 0.9s ease-out both;
 }
 
+.glow {
+  opacity: 0.35;
+  transform-origin: 0 0;
+  animation: glow 1.2s ease-out both;
+}
+
+.spark {
+  opacity: 0;
+  animation: spark 0.9s ease-out both;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  40% {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
+
+@keyframes spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(2px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(26px);
+  }
+}
+
 @keyframes unfold {
   from {
     transform: scale(0.05);
@@ -150,23 +198,27 @@ const angle = (index: number, count: number): number => (index * 360) / count;
 
 @media (prefers-reduced-motion: reduce) {
   .petal,
-  .heart {
+  .heart,
+  .glow {
     animation: none;
   }
 
   .flash,
-  .ring {
+  .ring,
+  .spark {
     display: none;
   }
 }
 
 .still .petal,
-.still .heart {
+.still .heart,
+.still .glow {
   animation: none;
 }
 
 .still .flash,
-.still .ring {
+.still .ring,
+.still .spark {
   display: none;
 }
 </style>

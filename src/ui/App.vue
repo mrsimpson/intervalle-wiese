@@ -80,6 +80,10 @@ async function saveImage(): Promise<void> {
 
 const level = computed(() => levelOf(props.state.route));
 const playButton = ref<HTMLButtonElement | null>(null);
+/** The text of an answer: its name, and where the Beet asks for it, its second name too. */
+function label(id: string): string {
+  return t(`${level.value.enharmonic ? "answer.also" : "answer"}.${id}`);
+}
 const correctName = computed(() => t(`answer.${props.state.task.correct}`));
 const chosenName = computed(() => (props.state.chosen === null ? "" : t(`answer.${props.state.chosen}`)));
 const hint = computed(() =>
@@ -91,12 +95,12 @@ const chosenExample = computed(
 
 function play(): void {
   const { task } = props.state;
-  playInterval(task.root, task.halftones, task.direction);
+  playInterval(task.root, task.halftones, task.direction, task.mode);
   emit("input", { kind: "action", name: "heard" });
 }
 
 function playChosen(): void {
-  playInterval(props.state.task.root, chosenExample.value, props.state.task.direction);
+  playInterval(props.state.task.root, chosenExample.value, props.state.task.direction, props.state.task.mode);
 }
 
 function answer(id: string): void {
@@ -204,7 +208,7 @@ watch(
           @click="answer(option.id)"
         >
           <span v-if="state.result !== 'open' && option.id === state.task.correct" aria-hidden="true">✓ </span>
-          {{ t(`answer.${option.id}`) }}
+          {{ label(option.id) }}
         </button>
       </div>
 

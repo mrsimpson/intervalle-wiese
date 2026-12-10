@@ -15,6 +15,10 @@ export interface Blossom {
   readonly id: string;
   readonly layers: readonly Layer[];
   readonly heart: { readonly radius: number; readonly color: string };
+  /** A soft glow behind the blossom (the grandest ones). */
+  readonly glow?: string;
+  /** How many sparks fly out when the blossom opens (the grandest ones). */
+  readonly sparks?: number;
 }
 
 export const BLOSSOMS: readonly Blossom[] = [
@@ -65,6 +69,40 @@ export const BLOSSOMS: readonly Blossom[] = [
       { count: 10, length: 6.5, width: 4.2, color: "#f9c74f", offset: 5 },
     ],
     heart: { radius: 2.4, color: "#8a3b00" },
+  },
+  {
+    id: "dahlie",
+    layers: [
+      { count: 24, length: 15, width: 4.6, color: "#a3135f" },
+      { count: 20, length: 12, width: 4.6, color: "#d6247f", offset: 9 },
+      { count: 16, length: 9, width: 4.2, color: "#f0589f", offset: 4 },
+      { count: 12, length: 6, width: 3.6, color: "#ff9cc7", offset: 14 },
+    ],
+    heart: { radius: 2.4, color: "#ffd23f" },
+    glow: "#ff7ab8",
+    sparks: 10,
+  },
+  {
+    id: "sonnenblume",
+    layers: [
+      { count: 26, length: 16, width: 4.4, color: "#f2b705" },
+      { count: 22, length: 13, width: 4.4, color: "#ffd23f", offset: 7 },
+    ],
+    heart: { radius: 6.2, color: "#5a3412" },
+    glow: "#ffe27a",
+    sparks: 12,
+  },
+  {
+    id: "strahlenblume",
+    layers: [
+      { count: 16, length: 17, width: 3.2, color: "#18a5a1" },
+      { count: 16, length: 14, width: 3.6, color: "#f2b705", offset: 11.25 },
+      { count: 12, length: 10.5, width: 4.2, color: "#e8473a", offset: 6 },
+      { count: 12, length: 7, width: 3.8, color: "#fdf6e3", offset: 15 },
+    ],
+    heart: { radius: 2.6, color: "#3b1d6e" },
+    glow: "#7be0dc",
+    sparks: 14,
   },
 ];
 

@@ -29,6 +29,14 @@ export async function meadowImage(blooms: readonly Bloom[], size: number): Promi
     context.save();
     context.translate(bloom.x * unit, bloom.y * unit);
     context.rotate((bloom.turn * Math.PI) / 180);
+    if (blossom.glow !== undefined) {
+      context.globalAlpha = 0.35;
+      context.fillStyle = blossom.glow;
+      context.beginPath();
+      context.arc(0, 0, 22 * unit, 0, 2 * Math.PI);
+      context.fill();
+      context.globalAlpha = 1;
+    }
     for (const layer of blossom.layers) {
       context.fillStyle = layer.color;
       for (let petal = 0; petal < layer.count; petal++) {

@@ -713,7 +713,7 @@ protocol: TypeScript module exports
 
 ### Round logic
 
-Draws a task from the seed (root tone, distance, direction), takes the inputs "heard", "answer", "next" and "again",
+Draws a task from the seed (root tone, distance, direction and, in Beet 3, whether the tones sound one after the other or together), takes the inputs "heard", "answer", "next" and "again",
 and counts the Blüten of a Beet. It plays no sound.
 
 ```arc42
@@ -797,7 +797,7 @@ path: src/ui/App.vue
 ### Bouquet component
 
 Draws the bouquet seen from above: a meadow and one blossom for each right answer. A new blossom opens like a
-firework, a flash and a ring and then the petals unfolding; the blossoms come from the blossom data.
+firework, a flash and a ring and then the petals unfolding; the grandest blossoms of the harder Beete add a glow and flying sparks. The blossoms come from the blossom data.
 
 ```arc42
 :::building-block
@@ -825,7 +825,7 @@ path: src/ui/Bouquet.vue
 
 ### Meadow picture
 
-Draws the meadow of all blossoms won so far as a PNG on an offscreen canvas, so that the learner can keep it, for
+Draws the meadow of all blossoms won so far, with the glow of the grandest ones, as a PNG on an offscreen canvas, so that the learner can keep it, for
 example as a background. Nothing is sent anywhere.
 
 ```arc42
@@ -854,7 +854,7 @@ path: src/ui/meadow-image.ts
 
 ### Tone player
 
-Plays the two tones of a task one after the other with Web Audio. The audio context is created by the first button
+Plays the two tones of a task, one after the other or together, with Web Audio. The audio context is created by the first button
 press; nothing sounds before a press.
 
 ```arc42
@@ -869,12 +869,12 @@ path: src/ui/audio.ts
 
 #### Tone player interface
 
-The garden component asks it to play the two tones of a task, from a button press.
+The garden component asks it to play the two tones of a task, from a button press, with the mode of the task: one after the other or together.
 
 ```arc42
 :::interface
 id: if-audio
-title: playInterval(root, halftones, direction)
+title: playInterval(root, halftones, direction, mode)
 provider: bb-audio
 protocol: TypeScript function call
 path: src/ui/audio.ts

@@ -1,10 +1,10 @@
 // The sound of the app: two tones one after the other, made with Web Audio. Nothing is loaded or played before the
 // learner presses a button; the audio context is created by the first press.
-import type { Direction } from "../data/levels.ts";
+import type { Direction, Mode } from "../data/levels.ts";
 
 const TONE_SECONDS = 0.7;
 const GAP_SECONDS = 0.15;
-const VOLUME = 0.25;
+const VOLUME = 0.22;
 
 let context: AudioContext | undefined;
 
@@ -18,15 +18,15 @@ export function secondNote(root: number, halftones: number, direction: Direction
   return direction === "up" ? root + halftones : root - halftones;
 }
 
-/** Plays the two tones of a task one after the other. Called from a button press only. */
-export function playInterval(root: number, halftones: number, direction: Direction): void {
+/** Plays the two tones of a task, one after the other or together. Called from a button press only. */
+export function playInterval(root: number, halftones: number, direction: Direction, mode: Mode = "melodic"): void {
   context ??= new AudioContext();
   const audio = context;
   void audio.resume();
   const notes = [root, secondNote(root, halftones, direction)];
   const start = audio.currentTime + 0.05;
   notes.forEach((note, index) => {
-    const begin = start + index * (TONE_SECONDS + GAP_SECONDS);
+    const begin = start + (mode === "harmonic" ? 0 : index * (TONE_SECONDS + GAP_SECONDS));
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
     oscillator.type = "triangle";

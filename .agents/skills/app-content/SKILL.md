@@ -40,7 +40,8 @@ Wording as in the map; do not reword.
 
 - A Beet is an entry in `src/data/levels.ts`: route, competency ids, answers (each with the half steps it covers
   and one example distance for comparing), directions, root range, Blüten that fill the Beet. Beet 1 (`beet-1`) is
-  built: answers gleich, schritt, sprung; 10 Blüten.
+  built: answers gleich, schritt, sprung; 10 Blüten. Beet 2 (`beet-2`, opens after Beet 1) is built: 12 single
+  intervals (prime to oktave without the tritonus), up and down, 12 Blüten, blossoms aster, kosmee, tagetes.
 - A round is one task: the core draws a root tone and an interval from the Beet's allowed intervals (seed only), the
   UI plays the two tones after a click on "Anhören", the learner picks an answer.
 - Right: a blossom opens in the bouquet (seen from above, like a firework: flash, ring, petals unfolding), no text,
@@ -68,6 +69,9 @@ Wording as in the map; do not reword.
   `src/data/levels.ts`; the interval table `src/data/intervals.ts` comes with Beet 2.
 - "Hören und singen" (Beet Singen): hear the target tone, sing it; the microphone estimates the pitch in the browser
   only; nothing is stored or sent. Feedback: zu hoch, zu tief, getroffen.
+- A Beet with single intervals has the interval table `src/data/intervals.ts`; the hint of a pair that is often mixed
+  up (große/kleine Terz, Quarte/Quinte, Sekunden, Sexten, Septimen, große Septime/Oktave, Quinte/kleine Sexte) is its
+  own message; any other pair gets a hint made from the half steps (`src/ui/hint.ts`, `hint.more`, `hint.less`).
 - Every wrong answer has a hint that names the confusion (Beet 1: gleich/schritt/sprung; later Quarte/Quinte,
   große/kleine Terz, Tritonus). The hint of a pair is the message `hint.<right answer>.<chosen answer>` in
   `src/messages/de.json`; every pair of answers of a Beet needs one.
@@ -109,3 +113,11 @@ Wording as in the map; do not reword.
   again and again, and with `restore` it looped. Watch several values as `watch([() => a, () => b], …)`.
 - The UI restores what the device kept with the action `restore`; the core never touches storage. Only a non-empty
   meadow is saved, so that the empty state of a new route never overwrites the kept one.
+
+## Beet 3
+
+- `beet-3` opens after Beet 2: all 13 intervals including the tritonus, 15 Blüten, roots A3 to A4.
+- Each task sounds melodic (one after the other) or harmonic (together); the mode is drawn in the core (`Task.mode`).
+- Equal temperament makes übermäßig/vermindert sound like another interval, so the answers carry both names
+  (`answer.also.*`); the half steps decide what is right. Do not add a Beet 3 answer for each spelling.
+- Blossoms dahlie, sonnenblume, strahlenblume have a glow and sparks (`glow`, `sparks` in `src/data/blossoms.ts`).

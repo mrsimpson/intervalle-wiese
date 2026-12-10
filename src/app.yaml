@@ -13,6 +13,7 @@ competencies:
   - Ich kann hören und beschreiben, ob eine Melodie einen Ton wiederholt, in Schritten geht oder springt.
   - Ich kann den Abstand zwischen zwei Tönen abzählen und mit dem Namen des Intervalls benennen.
   - "Ich kann Intervalle bis zur Oktave genau bestimmen: rein, groß oder klein."
+  - Ich kann alle Intervalle bis zur Oktave hören und benennen, auch übermäßige und verminderte.
 languages: [de]
 routes:
   - id: wiese
@@ -24,3 +25,6 @@ routes:
   - id: beet-2
     title: Beet 2
     description: Alle Intervalle bis zur Oktave
+  - id: beet-3
+    title: Beet 3
+    description: Alle Intervalle, auch mit zweitem Namen

@@ -4,6 +4,9 @@ import { INTERVALS } from "./intervals.ts";
 
 export type Direction = "up" | "down";
 
+/** How the two tones sound: one after the other, or together. */
+export type Mode = "melodic" | "harmonic";
+
 export interface Answer {
   /** The id, also the key of the answer in the messages ("answer.<id>"). */
   readonly id: string;
@@ -21,6 +24,10 @@ export interface Level {
   readonly competencies: readonly string[];
   readonly answers: readonly Answer[];
   readonly directions: readonly Direction[];
+  /** How the tones of a task sound; with more than one, each task draws one. */
+  readonly modes: readonly Mode[];
+  /** The answers name an interval with its second name too ("Kleine Terz (auch: übermäßige Sekunde)"). */
+  readonly enharmonic: boolean;
   /** The ids of the blossoms (src/data/blossoms.ts) that a right answer of this Beet gives; harder Beete, grander ones. */
   readonly blossoms: readonly string[];
   /** The lowest and highest root tone (MIDI note numbers) for listening. */
@@ -49,6 +56,8 @@ export const LEVELS: readonly Level[] = [
       { id: "sprung", halftones: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], example: 7 },
     ],
     directions: ["up", "down"],
+    modes: ["melodic"],
+    enharmonic: false,
     blossoms: ["gaensebluemchen", "butterblume", "kornblume", "mohn"],
     roots: [60, 67],
     bloomsNeeded: 10,
@@ -72,8 +81,22 @@ export const LEVELS: readonly Level[] = [
       "oktave",
     ]),
     directions: ["up", "down"],
+    modes: ["melodic"],
+    enharmonic: false,
     blossoms: ["aster", "kosmee", "tagetes"],
     roots: [60, 67],
     bloomsNeeded: 12,
+  },
+  {
+    route: "beet-3",
+    opensAfter: "beet-2",
+    competencies: ["intervalle-erkennen-singen"],
+    answers: intervalAnswers(INTERVALS.map((interval) => interval.id)),
+    directions: ["up", "down"],
+    modes: ["melodic", "harmonic"],
+    enharmonic: true,
+    blossoms: ["dahlie", "sonnenblume", "strahlenblume"],
+    roots: [57, 69],
+    bloomsNeeded: 15,
   },
 ];

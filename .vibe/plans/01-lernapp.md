@@ -4,7 +4,7 @@
 archetype: interactive
 phase: code
 prePushFailures: 0
-failedChecks: { checks-pass: 6 }
+failedChecks: { checks-pass: 7 }
 ---
 
 # Plan: lernapp, first version
@@ -158,7 +158,7 @@ Entscheidung nach dem Checkpoint der Musterseite (der Ersteller antwortete "ja, 
 checks and what it cannot; how a later agent adds a chapter. It becomes the content guide in Code. -->
 
 Inhalt auf die Art `interactive` abgebildet:
-- Beete (Level) sind Routen der App. Ein Beet = eine Kompetenz-Gruppe mit erlaubten Intervallen, Richtung (aufwärts/abwärts) und Blütenzahl, die zum Öffnen des nächsten Beets nötig ist. Beet 1: Schritt, Sprung, gleicher Ton (`intervall-hoeren`). Beet 2: Prime bis Oktave, rein/groß/klein (Wiederholung `intervall-benennen`, `intervall-qualitaet`). Beet 3: alle Intervalle inkl. übermäßig/vermindert (`intervalle-erkennen-singen`). Beet 4 (Singen): kommt nach Beet 1-3, nur wenn das Mikrofon im Browser trägt. Konsonanz/Dissonanz: später.
+- Beete (Level) sind Routen der App. Ein Beet = eine Kompetenz-Gruppe mit erlaubten Intervallen, Richtung (aufwärts/abwärts) und Blütenzahl, die zum Öffnen des nächsten Beets nötig ist. Beet 1: Schritt, Sprung, gleicher Ton (`intervall-hoeren`). Beet 2: Prime bis Oktave, rein/groß/klein (Wiederholung `intervall-benennen`, `intervall-qualitaet`). Beet 3: alle Intervalle inkl. übermäßig/vermindert (`intervalle-erkennen-singen`). Entscheidung (Tritonus, übermäßig/vermindert): In gleichstufiger Stimmung klingen z. B. kleine Terz und übermäßige Sekunde gleich. Deshalb zeigt Beet 3 bei jeder Antwort beide Namen („Kleine Terz (auch: übermäßige Sekunde)“); richtig ist der Halbtonabstand. Zusätzlich erklingen die Töne dort teils gleichzeitig; die Blüten (Dahlie, Sonnenblume, Strahlenblume) glühen und sprühen Funken. Beet 4 (Singen): kommt nach Beet 1-3, nur wenn das Mikrofon im Browser trägt. Konsonanz/Dissonanz: später.
 - Rundenablauf: Lernende drücken "Anhören", zwei Töne erklingen (nacheinander, danach ggf. zusammen), wählen eine Antwort aus Dingen derselben Art; richtig: eine Blume blüht und gibt eine Blüte (Punkt); falsch: Hinweis mit Verwechslung, beide Intervalle zum Vergleich anhören, keine Strafe.
 - Muster (Aufgabenart "zuordnen, benennen, erkennen"): "Hören und wählen": Auswahl aus 3 bis 13 Intervallnamen, je nach Beet; Fehler-Rückmeldung nennt die Verwechslung. Beispiel: gehört große Terz, gewählt kleine Terz: "Das war ein Halbton mehr: große Terz = 4 Halbtöne." Daten: `src/data/intervals.ts`.
 - Muster "Hören und singen" (Beet 4): Zielton hören, das Intervall singen, Mikrofon bestimmt die gesungene Tonhöhe nur im Browser; nichts wird gespeichert oder gesendet; Rückmeldung zu hoch/zu tief/getroffen.
@@ -199,8 +199,8 @@ Inhalt auf die Art `interactive` abgebildet:
       and wait. A change: change the pattern first.
       Creator: ja, so den Rest bauen
 - [x] Beet-Übersicht und Startseite: zeigt die Beete mit Blüten und was geöffnet ist, Lernstand auf dem Gerät speichern; die statische Startseite erklärt, was geübt wird, für wen und wie man beginnt.
-- [ ] Beet 2: bekannte Intervalle von Prime bis Oktave (rein, groß, klein), aufwärts und abwärts; zeigt die Verwechslungshinweise für Quarte/Quinte und große/kleine Terz.
-- [ ] Beet 3: alle Intervalle inkl. übermäßig und vermindert (Tritonus); zeigt die Halbton-Hilfe und die Herausforderung.
+- [x] Beet 2: bekannte Intervalle von Prime bis Oktave (rein, groß, klein), aufwärts und abwärts; zeigt die Verwechslungshinweise für Quarte/Quinte und große/kleine Terz.
+- [x] Beet 3: alle Intervalle inkl. übermäßig und vermindert (Tritonus); zeigt die Halbton-Hilfe und die Herausforderung.
 - [ ] Beet Singen: Mikrofon im Browser prüfen (nichts speichern oder senden); trägt es, Singrunde mit Rückmeldung zu hoch/zu tief/getroffen, sonst Beet entfällt und der Plan hält fest, warum.
 - [ ] Durchläufe je Beet (richtig bis Beet geöffnet, falsche Antwort mit Hinweis) und Barrierefreiheit: Tastatur, 360 px, reduzierte Bewegung, Textalternativen der Blumen.
 <!-- tasks: pages (5 added): the other pages or screens, after the pattern -->

@@ -4,7 +4,7 @@
 // task. Pure TypeScript without DOM; the runtime keeps the state and calls start, step and tick
 // (@lernapps/app-templates/interactive).
 import type { Input } from "@lernapps/app-templates/interactive";
-import { LEVELS, type Direction, type Level } from "../data/levels.ts";
+import { LEVELS, type Direction, type Level, type Mode } from "../data/levels.ts";
 
 /** The route of the overview: the meadow of all blossoms won so far, and the Beete. */
 export const MEADOW_ROUTE = "wiese";
@@ -21,6 +21,8 @@ export interface Task {
   /** The distance to the second tone in half steps. */
   halftones: number;
   direction: Direction;
+  /** Whether the tones sound one after the other or together. */
+  mode: Mode;
   /** The id of the right answer. */
   correct: string;
 }
@@ -99,9 +101,18 @@ function draw(level: Level, rng: number): { task: Task; rng: number } {
     Array.from({ length: high - low + 1 }, (_, i) => low + i),
     direction.rng,
   );
+  // A Beet with one mode draws nothing for it, so the tasks of the other Beete stay as they were.
+  const mode =
+    level.modes.length > 1 ? pick(level.modes, root.rng) : { item: level.modes[0] ?? "melodic", rng: root.rng };
   return {
-    task: { root: root.item, halftones: halftones.item, direction: direction.item, correct: answer.item.id },
-    rng: root.rng,
+    task: {
+      root: root.item,
+      halftones: halftones.item,
+      direction: direction.item,
+      mode: mode.item,
+      correct: answer.item.id,
+    },
+    rng: mode.rng,
   };
 }
 
