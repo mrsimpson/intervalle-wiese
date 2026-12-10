@@ -80,7 +80,11 @@ watch(
           <circle cx="0" cy="9" r="7" class="petal" />
           <circle cx="0" cy="0" r="5" class="heart" />
         </g>
-        <circle v-else cx="0" cy="0" r="5" class="bud" />
+        <g v-else>
+          <ellipse cx="0" cy="-3" rx="5" ry="8" class="bud" />
+          <ellipse cx="0" cy="-9" rx="2.5" ry="3.5" class="tip" />
+          <ellipse cx="-6" cy="18" rx="6" ry="2.5" class="leaf" transform="rotate(-25 -6 18)" />
+        </g>
       </svg>
     </div>
     <p class="count" aria-hidden="true">{{ t("blooms", { blooms: state.blooms, needed: state.bloomsNeeded }) }}</p>
@@ -108,10 +112,12 @@ watch(
           :class="{
             chosen: state.chosen === option.id,
             right: state.result !== 'open' && option.id === state.task.correct,
+            waiting: !state.heard,
           }"
           :disabled="state.result !== 'open' || !state.heard"
           @click="answer(option.id)"
         >
+          <span v-if="state.result !== 'open' && option.id === state.task.correct" aria-hidden="true">✓ </span>
           {{ t(`answer.${option.id}`) }}
         </button>
       </div>
@@ -186,6 +192,14 @@ watch(
   fill: var(--leaf);
 }
 
+.tip {
+  fill: var(--petal);
+}
+
+.leaf {
+  fill: var(--leaf);
+}
+
 .bloom {
   transform-origin: 0 0;
   animation: bloom 0.5s ease-out;
@@ -227,18 +241,22 @@ button {
 }
 
 button:disabled {
+  cursor: default;
+}
+
+.answer.waiting {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .primary {
   border: 0;
-  background: var(--page-accent);
-  color: var(--page-on-accent);
+  background: var(--leaf);
+  color: #fff;
 }
 
 .secondary {
-  border: 2px solid var(--page-accent);
+  border: 2px solid var(--leaf);
   background: transparent;
   color: inherit;
 }
