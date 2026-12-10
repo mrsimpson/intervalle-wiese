@@ -126,5 +126,7 @@
   "tuneListening": "Ich höre zu … Singe den Grundton mit.",
   "tuneHit": "Das ist der Grundton. Jetzt kannst du das Intervall singen.",
   "tuneMiss": "Noch nicht ganz der Grundton. Versuche es noch einmal.",
-  "sing.far": "Das war weit weg vom Zielton. Höre den Zielton noch einmal und singe ihn nach."
+  "sing.far": "Das war weit weg vom Zielton. Höre den Zielton noch einmal und singe ihn nach.",
+  "yours": "Deine Antwort",
+  "correct": "Richtig war"
 }

@@ -153,3 +153,5 @@ Wording as in the map; do not reword.
   Ton"). "Auf den Grundton einsingen" plays the root, the microphone listens (the first second is ignored while the
   speaker sounds) and the tone display shows the distance to the root; no result, no Blüte. A sung tone 300 cents or
   more off gets the hint `sing.far` without a direction, because any octave counts and the direction is then not clear.
+- After a wrong answer (Beete 1 to 3) the answer list gives way to two cards side by side, "Deine Antwort" in red (✗)
+  and "Richtig war" in green (✓), with the half steps, then the hint and the compare buttons: all on one screen.

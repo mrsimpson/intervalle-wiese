@@ -120,6 +120,7 @@ function halfText(id: string): string {
   const count = level.value.answers.find((answer) => answer.id === id)?.halftones[0] ?? 0;
   return t(count === 1 ? "halftones.one" : "halftones.many", { count });
 }
+const chosen = computed(() => props.state.chosen ?? "");
 const correctHalf = computed(() => halfText(props.state.task.correct));
 
 function playChosen(): void {
@@ -399,7 +400,7 @@ watch(
         </div>
       </template>
 
-      <div v-else class="answers-wrap">
+      <div v-else-if="state.result !== 'wrong'" class="answers-wrap">
         <div class="answers" role="group" :aria-label="t('answers')">
           <button
             v-for="option in level.answers"
@@ -424,6 +425,18 @@ watch(
 
       <div v-if="!level.sing && state.result === 'wrong'" class="feedback bad">
         <p class="verdict">{{ t("wrong", { answer: correctName }) }}</p>
+        <div class="versus">
+          <div class="card mine">
+            <span class="card-label"><span aria-hidden="true">✗ </span>{{ t("yours") }}</span>
+            <strong>{{ chosen === "" ? "" : label(chosen) }}</strong>
+            <small v-if="level.showHalftones">{{ halfText(chosen) }}</small>
+          </div>
+          <div class="card right-card">
+            <span class="card-label"><span aria-hidden="true">✓ </span>{{ t("correct") }}</span>
+            <strong>{{ label(state.task.correct) }}</strong>
+            <small v-if="level.showHalftones">{{ correctHalf }}</small>
+          </div>
+        </div>
         <p>{{ hint }}</p>
         <div class="compare" role="group" :aria-label="t('compare')">
           <button type="button" class="secondary" @click="playChosen">
@@ -540,6 +553,42 @@ button:disabled {
   display: block;
   font-weight: 400;
   font-size: 0.85rem;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding: 0.5rem 0.75rem;
+  border: 3px solid;
+  border-radius: 0.625rem;
+}
+
+.card-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mine {
+  border-color: #c62828;
+  background: color-mix(in srgb, #c62828 14%, var(--page-surface));
+}
+
+.mine .card-label {
+  color: #b71c1c;
+}
+
+.right-card {
+  border-color: var(--leaf);
+  background: color-mix(in srgb, var(--leaf) 22%, var(--page-surface));
 }
 
 .target {
