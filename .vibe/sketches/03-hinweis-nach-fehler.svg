@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="360" height="520" role="img" aria-label="Skizze: Hinweis nach einer falschen Antwort">
+<rect width="360" height="520" fill="#f6fbf2"/>
+<text x="20" y="36" font-size="15" font-family="sans-serif" font-weight="bold" fill="#2d5a34">Beet 2 · Aufgabe 7 von 15</text>
+<text x="20" y="64" font-size="14" font-family="sans-serif">Du hast "kleine Terz" gewählt.</text>
+<rect x="20" y="80" width="320" height="150" rx="12" fill="#fff4e0" stroke="#d9a441"/>
+<text x="36" y="108" font-size="15" font-family="sans-serif" font-weight="bold">Fast! Es war eine große Terz.</text>
+<text x="36" y="132" font-size="13" font-family="sans-serif">Die große Terz ist einen Halbton weiter:</text>
+<text x="36" y="152" font-size="13" font-family="sans-serif">4 Halbtöne statt 3.</text>
+<rect x="36" y="168" width="140" height="44" rx="22" fill="#2d5a34"/><text x="106" y="196" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#fff">▶ Deine Wahl</text>
+<rect x="184" y="168" width="140" height="44" rx="22" fill="#2d5a34"/><text x="254" y="196" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#fff">▶ Richtig</text>
+<rect x="20" y="260" width="320" height="52" rx="26" fill="#3a7d44"/><text x="180" y="292" text-anchor="middle" font-size="16" font-family="sans-serif" fill="#fff">Weiter</text>
+<text x="20" y="500" font-size="11" font-family="sans-serif" fill="#666">Kein Punkteabzug, keine Zeit. Beide Töne lassen sich vergleichen.</text>
+</svg>
