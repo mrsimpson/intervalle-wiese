@@ -126,6 +126,13 @@ const sungHz = ref<number | null>(null);
 const guided = ref(false);
 /** Where the sung tone is right now, in cents from the target (null: no tone). */
 const live = ref<number | null>(null);
+/** How loud the microphone hears the learner right now, 0 to 1, and whether a clear tone is among it. */
+const loudness = ref(0);
+const voiced = ref(false);
+const levelWidth = computed(() => `${Math.round(Math.min(1, loudness.value * 20) * 100)}%`);
+const levelText = computed(() =>
+  voiced.value ? t("levelTone") : loudness.value > 0.004 ? t("levelNoise") : t("levelNothing"),
+);
 const meterLeft = computed(() => `${50 + Math.max(-300, Math.min(300, live.value ?? 0)) / 6}%`);
 const meterText = computed(() =>
   live.value === null
@@ -148,13 +155,17 @@ async function sing(): Promise<void> {
   announce(t("singListening"));
   const heard = await listen(
     devices.value,
-    (hz) => {
+    (hz, loud) => {
       live.value = hz === null ? null : centsFromTarget(hz, target);
+      voiced.value = hz !== null;
+      loudness.value = loud;
     },
     guided.value ? (hz) => Math.abs(centsFromTarget(hz, target)) <= SING_TOLERANCE_CENTS : undefined,
   );
   listening.value = false;
   live.value = null;
+  loudness.value = 0;
+  voiced.value = false;
   if (heard.kind === "sung") {
     sungHz.value = heard.hz;
     emit("input", { kind: "action", name: "sung", value: centsFromTarget(heard.hz, target) });
@@ -282,14 +293,20 @@ watch(
           :disabled="!state.heard || listening"
           @click="sing"
         >
-          🎤 {{ listening ? t("singListening") : t("singButton") }}
+          🎤 {{ listening ? t("singListening") : state.heard ? t("singButton") : t("singFirstButton") }}
         </button>
-        <div v-if="guided && state.result === 'open' && state.heard" class="meter" aria-hidden="true">
-          <div class="track">
-            <span class="zone"></span>
-            <span v-if="live !== null" class="needle" :style="{ left: meterLeft }"></span>
+        <div v-if="listening" class="meter" aria-hidden="true">
+          <div class="level" :class="{ tone: voiced }">
+            <span class="level-bar" :style="{ width: levelWidth }"></span>
           </div>
-          <p class="meter-text">{{ meterText }}</p>
+          <p class="meter-text">{{ levelText }}</p>
+          <template v-if="guided">
+            <div class="track">
+              <span class="zone"></span>
+              <span v-if="live !== null" class="needle" :style="{ left: meterLeft }"></span>
+            </div>
+            <p class="meter-text">{{ meterText }}</p>
+          </template>
         </div>
         <p class="note">{{ t("singPrivacy") }}</p>
         <p v-if="micProblem !== ''" class="note" role="alert">{{ micProblem }}</p>
@@ -520,6 +537,25 @@ button:disabled {
   border-radius: 0.2rem;
   background: var(--petal);
   transition: left 0.08s linear;
+}
+
+.level {
+  height: 0.6rem;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  border-radius: 0.3rem;
+  background: #e4e1d6;
+}
+
+.level-bar {
+  display: block;
+  height: 100%;
+  background: #b7b2a0;
+  transition: width 0.08s linear;
+}
+
+.level.tone .level-bar {
+  background: var(--leaf);
 }
 
 .meter-text {

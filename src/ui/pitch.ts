@@ -77,7 +77,7 @@ export type Listening =
 /** Listens (to the media devices of the browser, handed over by the component) until the learner has held one tone steadily, or for a few seconds, then lets go of the microphone. */
 export async function listen(
   devices: MediaDevices | undefined,
-  onPitch?: (hz: number | null) => void,
+  onPitch?: (hz: number | null, loudness: number) => void,
   /** With it, listening goes on (until the time is up) while the tone is not accepted: the learner may glide. */
   accept?: (hz: number) => boolean,
 ): Promise<Listening> {
@@ -114,9 +114,10 @@ export async function listen(
     while (performance.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       analyser.getFloatTimeDomainData(samples);
-      loudest = Math.max(loudest, level(samples));
+      const loudness = level(samples);
+      loudest = Math.max(loudest, loudness);
       const hz = detectPitch(samples, context.sampleRate);
-      onPitch?.(hz);
+      onPitch?.(hz, loudness);
       if (hz !== null) latest = hz;
       if (hz !== null && accept !== undefined && !accept(hz)) {
         recent.length = 0;
