@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# The overview "wiese": a fresh start has an empty meadow and no Beet filled. The UI hands over what the device kept
+# (the action "restore"); the core takes it. Something that is not a meadow and a list of Beete changes nothing.
+route: wiese
+seed: 1
+steps:
+  - ticks: 1
+    state: { view: wiese, meadow: [], completed: [], locked: false }
+  - inputs:
+      [
+        {
+          kind: action,
+          name: restore,
+          value: { meadow: [{ kind: mohn, turn: 10 }, { kind: butterblume, turn: 200 }], completed: [beet-1] },
+        },
+      ]
+    state: { view: wiese, meadow: [{ kind: mohn, turn: 10 }, { kind: butterblume, turn: 200 }], completed: [beet-1] }
+  - inputs: [{ kind: action, name: restore, value: { meadow: nichts, completed: 1 } }]
+    state: { meadow: [{ kind: mohn, turn: 10 }, { kind: butterblume, turn: 200 }], completed: [beet-1] }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: sprung }]
+    state: { view: wiese, blooms: 0, result: open }

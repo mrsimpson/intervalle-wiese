@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Beet 2 with seed 3, opened by a Beet 1 that was filled before ("restore"): three wrong answers, each with its hint (a
+# pair that is often mixed up has its own, any other a hint made from the half steps), then twelve right ones fill the
+# Beet. Each right answer is followed by the next task after 80 ticks; the twelfth ends the Beet.
+route: beet-2
+seed: 3
+steps:
+  - inputs: [{ kind: action, name: restore, value: { meadow: [], completed: [beet-1] } }]
+    state: { view: round, locked: false, completed: [beet-1], blooms: 0 }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: prime }]
+    state: { result: wrong, chosen: prime, blooms: 0 }
+    announce: "Fast! Es war: Große Sexte. Du hast „Prime“ gewählt (0 Halbtöne). Richtig war „Große Sexte“ (9 Halbtöne): 9 Halbtöne mehr."
+  - inputs: [{ kind: action, name: next }]
+    state: { result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    state: { result: wrong, chosen: grosse-septime, blooms: 0 }
+    announce: "Fast! Es war: Kleine Septime. Die kleine Septime ist einen Halbton kleiner: 10 statt 11 Halbtöne. Zur Oktave fehlen noch zwei Halbtöne."
+  - inputs: [{ kind: action, name: next }]
+    state: { result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-terz }]
+    state: { result: wrong, chosen: grosse-terz, blooms: 0 }
+    announce: "Fast! Es war: Kleine Terz. Die kleine Terz ist einen Halbton kleiner: 3 statt 4 Halbtöne. Sie klingt dunkler, nach Moll."
+  - inputs: [{ kind: action, name: next }]
+    state: { result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+    ticks: 80
+    state: { blooms: 1, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-terz }]
+    ticks: 80
+    state: { blooms: 2, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    ticks: 80
+    state: { blooms: 3, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sekunde }]
+    ticks: 80
+    state: { blooms: 4, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    ticks: 80
+    state: { blooms: 5, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: prime }]
+    ticks: 80
+    state: { blooms: 6, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: quarte }]
+    ticks: 80
+    state: { blooms: 7, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+    ticks: 80
+    state: { blooms: 8, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+    ticks: 80
+    state: { blooms: 9, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    ticks: 80
+    state: { blooms: 10, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: quinte }]
+    ticks: 80
+    state: { blooms: 11, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-septime }]
+    ticks: 200
+    state: { blooms: 12, result: right, done: true, completed: [beet-1, beet-2] }
+    announce: "Das Beet ist voll! Alle 12 Blumen blühen."

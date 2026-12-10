@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Beet 3 with seed 4, opened by Beet 1 and Beet 2 that were filled before ("restore"): tasks also sound together, a
+# wrong answer gets a hint, then fifteen right answers fill the Beet; the fifteenth ends it.
+route: beet-3
+seed: 4
+steps:
+  - inputs: [{ kind: action, name: restore, value: { meadow: [], completed: [beet-1, beet-2] } }]
+    state: { view: round, locked: false, completed: [beet-1, beet-2], blooms: 0 }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: prime }]
+    state: { result: wrong, chosen: prime, blooms: 0 }
+    announce: "Fast! Es war: Oktave. Du hast „Prime“ gewählt (0 Halbtöne). Richtig war „Oktave“ (12 Halbtöne): 12 Halbtöne mehr."
+  - inputs: [{ kind: action, name: next }]
+    state: { result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: tritonus }]
+    ticks: 80
+    state: { blooms: 1, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+    ticks: 80
+    state: { blooms: 2, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: oktave }]
+    ticks: 80
+    state: { blooms: 3, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: tritonus }]
+    ticks: 80
+    state: { blooms: 4, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sekunde }]
+    ticks: 80
+    state: { blooms: 5, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-terz }]
+    ticks: 80
+    state: { blooms: 6, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sekunde }]
+    ticks: 80
+    state: { blooms: 7, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: tritonus }]
+    ticks: 80
+    state: { blooms: 8, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-terz }]
+    ticks: 80
+    state: { blooms: 9, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    ticks: 80
+    state: { blooms: 10, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-sexte }]
+    ticks: 80
+    state: { blooms: 11, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-terz }]
+    ticks: 80
+    state: { blooms: 12, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: kleine-sekunde }]
+    ticks: 80
+    state: { blooms: 13, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-terz }]
+    ticks: 80
+    state: { blooms: 14, result: open, heard: false, done: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: grosse-septime }]
+    ticks: 200
+    state: { blooms: 15, result: right, done: true, completed: [beet-1, beet-2, beet-3] }
+    announce: "Das Beet ist voll! Alle 15 Blumen blühen."

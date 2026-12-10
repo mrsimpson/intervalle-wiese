@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="360" height="520" role="img" aria-label="Skizze: Beet-Übersicht">
+<rect width="360" height="520" fill="#f6fbf2"/>
+<text x="20" y="40" font-size="22" font-family="sans-serif" font-weight="bold" fill="#2d5a34">Intervall-Garten</text>
+<text x="20" y="62" font-size="13" font-family="sans-serif" fill="#444">Hör genau hin und lass die Blumen blühen. Blüten: 12</text>
+<rect x="20" y="85" width="320" height="110" rx="12" fill="#e5f3da" stroke="#3a7d44"/>
+<text x="36" y="115" font-size="16" font-family="sans-serif" font-weight="bold">Beet 1 · Schritt oder Sprung</text>
+<text x="36" y="138" font-size="12" font-family="sans-serif" fill="#444">12 von 15 Blüten</text>
+<g transform="translate(60 165)"><line x1="0" y1="0" x2="0" y2="26" stroke="#3a7d44" stroke-width="3"/><circle cx="0" cy="-8" r="6" fill="#e86a92"/><circle cx="-8" cy="0" r="6" fill="#e86a92"/><circle cx="8" cy="0" r="6" fill="#e86a92"/><circle cx="0" cy="8" r="6" fill="#e86a92"/><circle cx="0" cy="0" r="5" fill="#f4c430"/></g><g transform="translate(100 165)"><line x1="0" y1="0" x2="0" y2="26" stroke="#3a7d44" stroke-width="3"/><circle cx="0" cy="-8" r="6" fill="#e86a92"/><circle cx="-8" cy="0" r="6" fill="#e86a92"/><circle cx="8" cy="0" r="6" fill="#e86a92"/><circle cx="0" cy="8" r="6" fill="#e86a92"/><circle cx="0" cy="0" r="5" fill="#f4c430"/></g><g transform="translate(140 165)"><line x1="0" y1="0" x2="0" y2="26" stroke="#3a7d44" stroke-width="3"/><circle cx="0" cy="-8" r="6" fill="#e86a92"/><circle cx="-8" cy="0" r="6" fill="#e86a92"/><circle cx="8" cy="0" r="6" fill="#e86a92"/><circle cx="0" cy="8" r="6" fill="#e86a92"/><circle cx="0" cy="0" r="5" fill="#f4c430"/></g><g transform="translate(180 165)"><line x1="0" y1="0" x2="0" y2="26" stroke="#3a7d44" stroke-width="3"/><circle cx="0" cy="-8" r="6" fill="#d9d9d9"/><circle cx="-8" cy="0" r="6" fill="#d9d9d9"/><circle cx="8" cy="0" r="6" fill="#d9d9d9"/><circle cx="0" cy="8" r="6" fill="#d9d9d9"/><circle cx="0" cy="0" r="5" fill="#f4c430"/></g>
+<rect x="20" y="215" width="320" height="110" rx="12" fill="#f1f1f1" stroke="#999" stroke-dasharray="6 4"/>
+<text x="36" y="245" font-size="16" font-family="sans-serif" font-weight="bold" fill="#666">Beet 2 · Alle Intervalle bis zur Oktave</text>
+<text x="36" y="268" font-size="12" font-family="sans-serif" fill="#666">Noch zu: öffnet sich mit 15 Blüten aus Beet 1</text>
+<rect x="20" y="345" width="320" height="110" rx="12" fill="#f1f1f1" stroke="#999" stroke-dasharray="6 4"/>
+<text x="36" y="375" font-size="16" font-family="sans-serif" font-weight="bold" fill="#666">Beet 3 · Auch übermäßig und vermindert</text>
+<text x="20" y="490" font-size="11" font-family="sans-serif" fill="#666">Die Töne starten erst, wenn du auf "Anhören" tippst.</text>
+</svg>
