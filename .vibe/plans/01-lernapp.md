@@ -245,6 +245,29 @@ Inhalt auf die Art `interactive` abgebildet:
 <!-- YAML valid against the entry schema the listing skill names. Only known values, never invented. -->
 
 ```yaml
+# yaml-language-server: $schema=https://lernapps.net/apps/schemas/entry.v1.schema.json
+title: Intervall-Garten
+subject: musik
+grades: [7, 8]
+summary: >-
+  Du hörst zwei Töne und sagst, welches Intervall sie bilden: erst Schritt oder Sprung, dann alle Intervalle bis zur
+  Oktave. Jede richtige Antwort lässt eine Blüte wie ein Feuerwerk aufgehen, und deine Blüten wachsen zu einer Wiese,
+  die du als Bild speichern kannst. Bei einer falschen Antwort hörst du die Verwechslung zum Vergleich. Im letzten
+  Beet singst du das Intervall selbst ins Mikrofon.
+url: https://mrsimpson.github.io/intervalle-wiese/
+strand: musik/tonhoehe-harmonik
+competencies: [intervall-hoeren, intervall-benennen, intervall-qualitaet, intervalle-erkennen-singen]
+keywords: [Intervalle hören, Gehörbildung Musik, Intervalle erkennen Klasse 7 8]
+limits: Du brauchst Ton (Lautsprecher oder Kopfhörer). Das Mikrofon ist nur für das Beet Singen nötig und bleibt freiwillig; nichts wird aufgenommen oder gesendet.
+creator: { name: "@mrsimpson", url: "https://github.com/mrsimpson" }
+source: https://github.com/mrsimpson/intervalle-wiese
+commit: f2636ef0d2682da1949d0d5b45e5077a42de21b7
+fitness:
+  account: false
+  install: false
+  storage: device
+  thirdParty: none
+  checked: false
 ```
 
 ## Retrospective
