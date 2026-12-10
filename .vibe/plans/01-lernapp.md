@@ -4,7 +4,7 @@
 archetype: interactive
 phase: code
 prePushFailures: 0
-failedChecks: {}
+failedChecks: { checks-pass: 2 }
 ---
 
 # Plan: lernapp, first version
@@ -185,8 +185,8 @@ Inhalt auf die Art `interactive` abgebildet:
       `npx --no -- lernapps create --archetype interactive`.
 - [x] Fill the content guide `.agents/skills/app-content/SKILL.md` from "Notes" and "Content method": every heading,
       no "FILL IN" left. Commit it before any content.
-- [ ] Load skill `lernapps-interactive`.
-- [ ] Beet 1 als Musterseite: eine vollständige Runde (Anhören, Antwort wählen, Blume blüht, Hinweis mit Vergleichs-Hören nach einem Fehler), Töne per Web Audio erst nach Klick; zeigt das Aussehen, die Texte und den Ablauf für alle Beete.
+- [x] Load skill `lernapps-interactive`.
+- [x] Beet 1 als Musterseite: eine vollständige Runde (Anhören, Antwort wählen, Blume blüht, Hinweis mit Vergleichs-Hören nach einem Fehler), Töne per Web Audio erst nach Klick; zeigt das Aussehen, die Texte und den Ablauf für alle Beete.
 <!-- tasks: pattern (1 added): the one page or screen that is the pattern for the others -->
 - [ ] Load skill `lernapps-learner-check` and do its learner check on the pattern page. Fix what it finds.
 - [ ] Do the subject check of skill `lernapps-learner-check` on the pattern page. Fix what it finds.

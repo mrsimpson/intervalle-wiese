@@ -710,6 +710,38 @@ protocol: TypeScript module exports
 ```
 
 <!-- app: begin core -->
+
+### Round logic
+
+Draws a task from the seed (root tone, distance, direction), takes the inputs "heard", "answer", "next" and "again",
+and counts the Blüten of a Beet. It plays no sound.
+
+```arc42
+:::building-block
+id: bb-round-logic
+title: Round logic
+technology: TypeScript
+parent: bb-interactive-core
+requires: if-interactive-data
+path: src/core/index.ts
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-app-core
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-interactive-core["Core"]
+        bb-round-logic["Round logic"]
+    end
+```
+
 <!-- app: end core -->
 
 ## UI
@@ -745,6 +777,69 @@ protocol: Vue props and events
 ```
 
 <!-- app: begin ui -->
+
+### Garden component
+
+Shows the Beet, the flowers, the answers and the feedback with the hint. It turns presses into inputs for the core,
+plays the tones through the tone player and announces the result. It keeps no game state.
+
+```arc42
+:::building-block
+id: bb-garden
+title: Garden component
+technology: Vue single-file component
+parent: bb-interactive-ui
+requires: if-a11y, if-translator, if-messages, if-audio
+path: src/ui/App.vue
+:::
+```
+
+### Tone player
+
+Plays the two tones of a task one after the other with Web Audio. The audio context is created by the first button
+press; nothing sounds before a press.
+
+```arc42
+:::building-block
+id: bb-audio
+title: Tone player
+technology: TypeScript, Web Audio
+parent: bb-interactive-ui
+path: src/ui/audio.ts
+:::
+```
+
+#### Tone player interface
+
+The garden component asks it to play the two tones of a task, from a button press.
+
+```arc42
+:::interface
+id: if-audio
+title: playInterval(root, halftones, direction)
+provider: bb-audio
+protocol: TypeScript function call
+path: src/ui/audio.ts
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-app-ui
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-interactive-ui["UI"]
+        bb-garden["Garden component"]
+        bb-audio["Tone player"]
+    end
+    bb-garden -->|"if-audio"| bb-audio
+```
+
 <!-- app: end ui -->
 
 ## Data

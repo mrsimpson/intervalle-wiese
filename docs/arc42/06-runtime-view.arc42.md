@@ -146,4 +146,20 @@ involves: bb-e2e, bb-interactive-description, bb-interactive-playthroughs, bb-sh
 ```
 
 <!-- app: begin -->
+
+## Answering a task by ear
+
+The learner presses "Anhören"; the garden component plays the two tones of the task through the tone player and tells
+the round logic that they were heard. The learner chooses an answer. A right answer lets a flower bloom; a wrong one
+shows a hint and lets the learner play both sounds to compare.
+
+```arc42
+:::runtime-scenario
+id: scenario-answer-by-ear
+title: Answering a task by ear
+trigger: The learner presses "Anhören" and chooses an answer
+involves: bb-garden, bb-audio, bb-round-logic
+:::
+```
+
 <!-- app: end -->

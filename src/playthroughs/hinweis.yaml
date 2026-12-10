@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Beet 1 with seed 2: an answer before the tones were heard changes nothing; after hearing, a wrong answer gets no
+# Blüte and a hint that names the confusion; the next task and a right answer give the first Blüte.
+route: beet-1
+seed: 2
+steps:
+  - inputs: [{ kind: action, name: answer, value: sprung }]
+    state: { blooms: 0, result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }]
+    state: { heard: true, result: open }
+  - inputs: [{ kind: action, name: answer, value: gleich }]
+    state: { blooms: 0, result: wrong, chosen: gleich, done: false }
+    announce: "Fast! Es war: Sprung. Die Töne sind nicht gleich: Der zweite liegt mindestens drei Halbtöne höher oder tiefer."
+  - inputs: [{ kind: action, name: next }]
+    state: { blooms: 0, result: open, chosen: null, heard: false }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: sprung }]
+    state: { blooms: 1, result: right, chosen: sprung }
+    announce: "Richtig! Eine Blume blüht."

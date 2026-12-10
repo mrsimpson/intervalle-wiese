@@ -1,8 +1,17 @@
 # yaml-language-server: $schema=../node_modules/@lernapps/app-templates/runtime/interactive/interactive.v1.schema.json
-title: Platzhalter
-description: Ein Knopf, der bis drei zählt. Er hält den Platz frei, bis die geplante App da ist.
+title: Intervall-Garten
+description: |
+  Zwei Töne erklingen, und du hörst, wie der zweite zum ersten liegt. Jede richtige Antwort lässt eine Blume blühen.
+  Zum Üben des Intervall-Hörens in Musik, Klasse 7 und 8. Du brauchst Ton.
 howto: |
-  - Drücke „Weiter“, bis du bei drei bist.
+  - Tippe auf „Anhören“. Erst dann erklingen die zwei Töne.
+  - Wähle, wie der zweite Ton zum ersten liegt.
+  - Eine richtige Antwort lässt eine Blume blühen. Sind alle Blumen offen, ist das Beet voll.
+  - Bei einer falschen Antwort sagt dir die App, womit du es verwechselt hast, und du kannst beides vergleichen.
 competencies:
-  - Ich kann bis drei zählen.
+  - Ich kann hören und beschreiben, ob eine Melodie einen Ton wiederholt, in Schritten geht oder springt.
 languages: [de]
+routes:
+  - id: beet-1
+    title: Beet 1
+    description: Gleicher Ton, Schritt oder Sprung

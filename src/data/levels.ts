@@ -1,0 +1,39 @@
+// The Beete (levels) of the app. A Beet has answers; each answer covers some distances in half steps. The core draws
+// the answer first, then a distance of it, so every answer comes up equally often. The Beet's route is `route`.
+export type Direction = "up" | "down";
+
+export interface Answer {
+  /** The id, also the key of the answer in the messages ("answer.<id>"). */
+  readonly id: string;
+  /** The distances in half steps that count as this answer. */
+  readonly halftones: readonly number[];
+  /** The distance the app plays to show what this answer sounds like (one of `halftones`). */
+  readonly example: number;
+}
+
+export interface Level {
+  readonly route: string;
+  /** The competency ids of the learning map that the Beet practises. */
+  readonly competencies: readonly string[];
+  readonly answers: readonly Answer[];
+  readonly directions: readonly Direction[];
+  /** The lowest and highest root tone (MIDI note numbers) for listening. */
+  readonly roots: readonly [number, number];
+  /** How many Blüten (right answers) fill the Beet. */
+  readonly bloomsNeeded: number;
+}
+
+export const LEVELS: readonly Level[] = [
+  {
+    route: "beet-1",
+    competencies: ["intervall-hoeren"],
+    answers: [
+      { id: "gleich", halftones: [0], example: 0 },
+      { id: "schritt", halftones: [1, 2], example: 2 },
+      { id: "sprung", halftones: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], example: 7 },
+    ],
+    directions: ["up", "down"],
+    roots: [60, 67],
+    bloomsNeeded: 10,
+  },
+];

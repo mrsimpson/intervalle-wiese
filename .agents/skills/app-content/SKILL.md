@@ -34,8 +34,9 @@ Wording as in the map; do not reword.
 
 ## Content structure
 
-- A Beet is an entry in `src/data/levels.ts`: id, route, name, competency ids, allowed interval ids, direction
-  (up, down, both), number of tasks, Blüten needed to open the next Beet.
+- A Beet is an entry in `src/data/levels.ts`: route, competency ids, answers (each with the half steps it covers
+  and one example distance for comparing), directions, root range, Blüten that fill the Beet. Beet 1 (`beet-1`) is
+  built: answers gleich, schritt, sprung; 10 Blüten.
 - A round is one task: the core draws a root tone and an interval from the Beet's allowed intervals (seed only), the
   UI plays the two tones after a click on "Anhören", the learner picks an answer.
 - Right: a flower blooms, one Blüte. Wrong: a hint, then both intervals can be played to compare; no deduction, no
@@ -57,12 +58,15 @@ Wording as in the map; do not reword.
 
 - "Hören und wählen" (competencies of Beet 1 to 3): hear two tones, choose one of the names of the Beet's
   intervals. Fixed: play button, answer buttons, flower. Varies: root tone, interval, direction.
-  Example: heard große Terz, chosen kleine Terz: "Fast! Es war eine große Terz: 4 Halbtöne statt 3." Data:
-  `src/data/intervals.ts` (name, half steps, kind, confusions with message).
+  Built for Beet 1 with the answers gleich, schritt, sprung; example: heard sprung, chosen schritt: message key
+  `hint.sprung.schritt`, "Das war mehr als ein Schritt: Ein Sprung hat mindestens drei Halbtöne." Data:
+  `src/data/levels.ts`; the interval table `src/data/intervals.ts` comes with Beet 2.
 - "Hören und singen" (Beet Singen): hear the target tone, sing it; the microphone estimates the pitch in the browser
   only; nothing is stored or sent. Feedback: zu hoch, zu tief, getroffen.
-- Every wrong answer has a hint that names the confusion (Quarte/Quinte, große/kleine Terz, aufwärts/abwärts,
-  Tritonus). Hints are in `src/data/intervals.ts` as keys into `src/messages/de.json`.
+- Every wrong answer has a hint that names the confusion (Beet 1: gleich/schritt/sprung; later Quarte/Quinte,
+  große/kleine Terz, Tritonus). The hint of a pair is the message `hint.<right answer>.<chosen answer>` in
+  `src/messages/de.json`; every pair of answers of a Beet needs one.
+- After a wrong answer the learner can play the chosen answer (its `example` distance) and the task again.
 
 ## Figures
 
@@ -83,7 +87,9 @@ Wording as in the map; do not reword.
 
 1. Add the competency id and its wording from the map to this file.
 2. Add the Beet to `src/data/levels.ts` (allowed intervals, direction, task count, Blüten needed).
-3. Add a new interval or confusion to `src/data/intervals.ts`, with its message key in `src/messages/de.json`.
+3. Add the answer names (`answer.<id>`), the level name (`level.<route>`), the question (`question.<route>`) and a
+   hint for every pair of answers (`hint.<right>.<chosen>`) to `src/messages/de.json`. A Beet with single intervals
+   also needs the interval table `src/data/intervals.ts` (13 intervals, half steps).
 4. Add the route to `src/app.yaml` and a playthrough per behaviour to `src/playthroughs/`.
 5. Run `npx --no -- lernapps check`, update this file, commit.
 
