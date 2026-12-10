@@ -780,7 +780,7 @@ protocol: Vue props and events
 
 ### Garden component
 
-Shows the meadow with the list of Beete, or a Beet with the bouquet, the answers and the feedback with the hint, and keeps what the learner won on the device. It turns presses into inputs for the core,
+Shows the meadow with the list of Beete, or a Beet with the bouquet, the answers and the feedback with the hint (from the hint module), and keeps what the learner won on the device. It turns presses into inputs for the core,
 plays the tones through the tone player and announces the result. It keeps no game state.
 
 ```arc42

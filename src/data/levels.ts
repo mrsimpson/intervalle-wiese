@@ -1,5 +1,7 @@
 // The Beete (levels) of the app. A Beet has answers; each answer covers some distances in half steps. The core draws
 // the answer first, then a distance of it, so every answer comes up equally often. The Beet's route is `route`.
+import { INTERVALS } from "./intervals.ts";
+
 export type Direction = "up" | "down";
 
 export interface Answer {
@@ -27,6 +29,15 @@ export interface Level {
   readonly bloomsNeeded: number;
 }
 
+/** The answers that name single intervals: one answer for each interval of the list, by its id. */
+function intervalAnswers(ids: readonly string[]): Answer[] {
+  return INTERVALS.filter((interval) => ids.includes(interval.id)).map((interval) => ({
+    id: interval.id,
+    halftones: [interval.halftones],
+    example: interval.halftones,
+  }));
+}
+
 export const LEVELS: readonly Level[] = [
   {
     route: "beet-1",
@@ -41,5 +52,28 @@ export const LEVELS: readonly Level[] = [
     blossoms: ["gaensebluemchen", "butterblume", "kornblume", "mohn"],
     roots: [60, 67],
     bloomsNeeded: 10,
+  },
+  {
+    route: "beet-2",
+    opensAfter: "beet-1",
+    competencies: ["intervall-benennen", "intervall-qualitaet"],
+    answers: intervalAnswers([
+      "prime",
+      "kleine-sekunde",
+      "grosse-sekunde",
+      "kleine-terz",
+      "grosse-terz",
+      "quarte",
+      "quinte",
+      "kleine-sexte",
+      "grosse-sexte",
+      "kleine-septime",
+      "grosse-septime",
+      "oktave",
+    ]),
+    directions: ["up", "down"],
+    blossoms: ["aster", "kosmee", "tagetes"],
+    roots: [60, 67],
+    bloomsNeeded: 12,
   },
 ];

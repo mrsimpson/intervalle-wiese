@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/interactive/playthrough.v1.schema.json
+# Beet 2 is locked until Beet 1 has been filled: hearing and answering change nothing, and nothing is drawn
+# wrongly: the state stays "locked".
+route: beet-2
+seed: 1
+steps:
+  - ticks: 1
+    state: { view: round, locked: true, blooms: 0 }
+  - inputs: [{ kind: action, name: heard }, { kind: action, name: answer, value: quinte }]
+    state: { locked: true, heard: false, result: open, blooms: 0 }

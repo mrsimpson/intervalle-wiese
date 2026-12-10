@@ -41,6 +41,31 @@ export const BLOSSOMS: readonly Blossom[] = [
     layers: [{ count: 4, length: 11, width: 11, color: "#e0302a" }],
     heart: { radius: 3.2, color: "#1e1e1e" },
   },
+  {
+    id: "aster",
+    layers: [
+      { count: 18, length: 13, width: 3.4, color: "#8e5bd6" },
+      { count: 14, length: 9, width: 3.2, color: "#b894ee", offset: 10 },
+    ],
+    heart: { radius: 3, color: "#f4c430" },
+  },
+  {
+    id: "kosmee",
+    layers: [
+      { count: 8, length: 13, width: 8, color: "#e8579a" },
+      { count: 8, length: 8, width: 5.4, color: "#f7a8cd", offset: 22.5 },
+    ],
+    heart: { radius: 3.2, color: "#f4c430" },
+  },
+  {
+    id: "tagetes",
+    layers: [
+      { count: 12, length: 13, width: 6.2, color: "#e8730c" },
+      { count: 12, length: 10, width: 5.4, color: "#f59a23", offset: 15 },
+      { count: 10, length: 6.5, width: 4.2, color: "#f9c74f", offset: 5 },
+    ],
+    heart: { radius: 2.4, color: "#8a3b00" },
+  },
 ];
 
 /** The blossom with this id; an unknown id gets the first blossom. */

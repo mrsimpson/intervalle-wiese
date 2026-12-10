@@ -11,6 +11,7 @@ import { layoutMeadow, levelOf, type MeadowBloom, type State } from "../core/ind
 import { LEVELS } from "../data/levels.ts";
 import { playInterval } from "./audio.ts";
 import Bouquet from "./Bouquet.vue";
+import { hintFor } from "./hint.ts";
 import { meadowImage } from "./meadow-image.ts";
 import de from "../messages/de.json";
 
@@ -81,7 +82,9 @@ const level = computed(() => levelOf(props.state.route));
 const playButton = ref<HTMLButtonElement | null>(null);
 const correctName = computed(() => t(`answer.${props.state.task.correct}`));
 const chosenName = computed(() => (props.state.chosen === null ? "" : t(`answer.${props.state.chosen}`)));
-const hint = computed(() => t(`hint.${props.state.task.correct}.${props.state.chosen ?? ""}`));
+const hint = computed(() =>
+  hintFor(de as Record<string, string>, t, level.value, props.state.task.correct, props.state.chosen ?? ""),
+);
 const chosenExample = computed(
   () => level.value.answers.find((answer) => answer.id === props.state.chosen)?.example ?? 0,
 );
@@ -284,11 +287,13 @@ button:disabled {
 
 .answers {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: 0.5rem;
   margin: 1rem 0;
 }
 
 .answer {
+  padding: 0.5rem 0.75rem;
   border: 2px solid var(--leaf);
   background: var(--page-surface);
   color: inherit;

@@ -11,6 +11,8 @@ howto: |
   - Bei einer falschen Antwort sagt dir die App, womit du es verwechselt hast, und du kannst beides vergleichen.
 competencies:
   - Ich kann hören und beschreiben, ob eine Melodie einen Ton wiederholt, in Schritten geht oder springt.
+  - Ich kann den Abstand zwischen zwei Tönen abzählen und mit dem Namen des Intervalls benennen.
+  - "Ich kann Intervalle bis zur Oktave genau bestimmen: rein, groß oder klein."
 languages: [de]
 routes:
   - id: wiese
@@ -19,3 +21,6 @@ routes:
   - id: beet-1
     title: Beet 1
     description: Gleicher Ton, Schritt oder Sprung
+  - id: beet-2
+    title: Beet 2
+    description: Alle Intervalle bis zur Oktave
