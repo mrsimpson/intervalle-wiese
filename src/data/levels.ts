@@ -30,6 +30,10 @@ export interface Level {
   readonly enharmonic: boolean;
   /** The learner sings the second tone into the microphone instead of choosing an answer. */
   readonly sing: boolean;
+  /** The answer buttons show the half steps of each answer. */
+  readonly showHalftones: boolean;
+  /** A button plays the two tones one after the other, though the task sounds together. */
+  readonly separate: boolean;
   /** The ids of the blossoms (src/data/blossoms.ts) that a right answer of this Beet gives; harder Beete, grander ones. */
   readonly blossoms: readonly string[];
   /** The lowest and highest root tone (MIDI note numbers) for listening. */
@@ -61,6 +65,8 @@ export const LEVELS: readonly Level[] = [
     modes: ["melodic"],
     enharmonic: false,
     sing: false,
+    showHalftones: false,
+    separate: false,
     blossoms: ["gaensebluemchen", "butterblume", "kornblume", "mohn"],
     roots: [60, 67],
     bloomsNeeded: 10,
@@ -76,6 +82,7 @@ export const LEVELS: readonly Level[] = [
       "kleine-terz",
       "grosse-terz",
       "quarte",
+      "tritonus",
       "quinte",
       "kleine-sexte",
       "grosse-sexte",
@@ -87,6 +94,8 @@ export const LEVELS: readonly Level[] = [
     modes: ["melodic"],
     enharmonic: false,
     sing: false,
+    showHalftones: true,
+    separate: false,
     blossoms: ["aster", "kosmee", "tagetes"],
     roots: [60, 67],
     bloomsNeeded: 12,
@@ -97,9 +106,11 @@ export const LEVELS: readonly Level[] = [
     competencies: ["intervalle-erkennen-singen"],
     answers: intervalAnswers(INTERVALS.map((interval) => interval.id)),
     directions: ["up", "down"],
-    modes: ["melodic", "harmonic"],
+    modes: ["harmonic"],
     enharmonic: true,
     sing: false,
+    showHalftones: true,
+    separate: true,
     blossoms: ["dahlie", "sonnenblume", "strahlenblume"],
     roots: [57, 69],
     bloomsNeeded: 15,
@@ -113,6 +124,8 @@ export const LEVELS: readonly Level[] = [
     modes: ["melodic"],
     enharmonic: false,
     sing: true,
+    showHalftones: true,
+    separate: false,
     blossoms: ["dahlie", "sonnenblume", "strahlenblume"],
     roots: [57, 62],
     bloomsNeeded: 8,

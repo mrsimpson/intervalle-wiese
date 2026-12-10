@@ -4,11 +4,11 @@
 # Archetype, as in the app's first plan. Allowed values: explainer, interactive, quiz.
 archetype: interactive
 # Current phase. Allowed values: explore, plan, code, commit.
-phase: explore
+phase: code
 # prePushFailures: failed pre-push runs of this increment, written by the hook.
 prePushFailures: 0
 # failedChecks: failed rules and runs, written by lernapps check and the hooks.
-failedChecks: {}
+failedChecks: { checks-pass: 1 }
 ---
 
 # Increment: fuenf-wuensche
@@ -63,8 +63,9 @@ Lernende kommen in allen Beeten ohne Scrollen weiter, sehen in den Beeten 2 und 
 - [x] (skipped: keine neuen Kompetenzen, nur Bedienung) Write under "Notes" the didactic approach per competency and the scope (in, out, data range).
 - [x] (skipped: kein neues Muster) The increment needs a kind of content the guide does not cover (a new page structure, screen, component or kind
       of exercise): load skills `lernapps-interactive-design` and `lernapps-exercise-patterns`. Else skip this task.
-- [ ] **Checkpoint:** research. Show in plain words: the new competencies by chapter, the didactic approach, the
+- [x] **Checkpoint:** research. Show in plain words: the new competencies by chapter, the didactic approach, the
       scope, every "(guess)", the sources and what is unchecked. Stop and wait. Changes: change them, then ask again.
+      Creator: Passt. Noch ein Fehler: obwohl zu hoch gesungen wurde, wurde bei Singen "deutlich zu tief" angezeigt
 
 ### Answers
 
@@ -82,16 +83,17 @@ Lernende kommen in allen Beeten ohne Scrollen weiter, sehen in den Beeten 2 und 
 
 ### Tasks
 
-- [ ] Load skill `lernapps-content-growth`. Add the tasks of Code as slices, one per competency, in the guide's
+- [x] Load skill `lernapps-content-growth`. Add the tasks of Code as slices, one per competency, in the guide's
       order, one call each: `npx --no -- lernapps plan add --at slices "<task>"`. Say in each which sub-agent may
       write it in parallel, if any.
-- [ ] Write "Content method": the guide's patterns, figures and components per slice. Anything new: map it as skill
+- [x] Write "Content method": the guide's patterns, figures and components per slice. Anything new: map it as skill
       `lernapps-interactive-design` says, and say why the guide's patterns do not fit.
-- [ ] Draw a sketch of each new component or interactive exercise, in `.vibe/sketches/`.
-- [ ] Show the creator, short: goal, new competencies by chapter, slices; in plain words what learners see and do and
+- [x] (skipped: kein neues Bauteil, kleine Änderungen an bestehenden Seiten) Draw a sketch of each new component or interactive exercise, in `.vibe/sketches/`.
+- [x] Show the creator, short: goal, new competencies by chapter, slices; in plain words what learners see and do and
       what is new. At most 2 questions.
-- [ ] **Checkpoint:** confirm the plan and the content method. Stop and wait for an explicit yes. Changes: change
+- [x] **Checkpoint:** confirm the plan and the content method. Stop and wait for an explicit yes. Changes: change
       them, then ask again.
+      Creator: Passt.
 
 ### Content method
 
@@ -108,13 +110,16 @@ Kein neuer Inhalt, nur Bedienung. Es gilt der Inhaltsleitfaden ("Hören und wäh
 
 ### Tasks
 
-- [ ] `git switch -c increment/<NN>-<short name>` from `main`. Commit this plan on it.
-- [ ] Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
+- [x] (skipped: Arbeit auf dem vorgegebenen Branch claude/optimistic-lovelace-30rjcb) `git switch -c increment/<NN>-<short name>` from `main`. Commit this plan on it.
+- [x] (skipped: keine Aktualisierung nötig) Load skill `lernapps-cli`. Update the app as its section "Update" says. Commit the update alone and fix its
       findings before any content. The update replaces the `lernapps-*` skills: read again those you use.
-- [ ] Load skill `lernapps-interactive` and the content guide.
-<!-- tasks: slices: one per competency, as written in Plan -->
-- [ ] A new pattern: load skill `lernapps-learner-check`, do its learner check on the page. Fix what it finds.
-- [ ] A new pattern: do the subject check of skill `lernapps-learner-check` on the page. Fix what it finds.
+- [x] Load skill `lernapps-interactive` and the content guide.
+- [x] Alle Beete: Weiter neben Nochmal anhören (kein Sub-Agent, gemeinsame Datei App.vue)
+- [x] Beet 2 und 3: Halbtöne auf den Knöpfen, Schleier statt Hinweiszeile, Tritonus in Beet 2, Beet 3 nur Akkorde mit Knopf Töne einzeln hören (kein Sub-Agent)
+- [x] Beet Singen: Grundton einsingen, Intervall hervorgehoben, weit daneben ohne Richtung (kein Sub-Agent)
+<!-- tasks: slices (3 added): one per competency, as written in Plan -->
+- [x] (skipped: kein neues Muster, bekannte Seiten) A new pattern: load skill `lernapps-learner-check`, do its learner check on the page. Fix what it finds.
+- [x] (skipped: kein neues Muster, bekannte Seiten) A new pattern: do the subject check of skill `lernapps-learner-check` on the page. Fix what it finds.
 - [ ] **Checkpoint:** the pattern page, after the first slice. Show it to the creator. A new pattern: ask whether
       the others may follow it, and wait.
 - [ ] Update the content guide so that it describes the app as it is now (`app-content-matches`).
