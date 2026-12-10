@@ -2,20 +2,27 @@
 // happens in the browser: the sound is analysed in short pieces and thrown away, nothing is recorded, stored or sent.
 // The microphone is asked for only when the learner presses the sing button.
 
+import { audioContext } from "./audio.ts";
+
 const LOWEST_HZ = 70;
 const HIGHEST_HZ = 1000;
 /** A tone counts as sung when this many pieces in a row agree within `STEADY_CENTS`. */
 const STEADY_PIECES = 8;
 const STEADY_CENTS = 40;
 /** The quietest sound (root mean square, 0 to 1) that counts as singing. */
-const QUIET = 0.01;
+const QUIET = 0.004;
 const LISTEN_SECONDS = 8;
+
+/** The loudness of `samples`: root mean square, 0 to 1. */
+function level(samples: Float32Array): number {
+  let energy = 0;
+  for (const value of samples) energy += value * value;
+  return Math.sqrt(energy / samples.length);
+}
 
 /** The frequency in Hz of the tone in `samples`, or null when it is too quiet or has no clear pitch. */
 export function detectPitch(samples: Float32Array, sampleRate: number): number | null {
-  let energy = 0;
-  for (const value of samples) energy += value * value;
-  if (Math.sqrt(energy / samples.length) < QUIET) return null;
+  if (level(samples) < QUIET) return null;
 
   const minLag = Math.floor(sampleRate / HIGHEST_HZ);
   const maxLag = Math.min(Math.floor(sampleRate / LOWEST_HZ), samples.length >> 1);
@@ -39,7 +46,7 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
   let best = -1;
   for (let lag = minLag; lag <= maxLag; lag++) {
     const here = correlation[lag] ?? 0;
-    if (here > 0.9 && here >= (correlation[lag - 1] ?? 0) && here >= (correlation[lag + 1] ?? 0)) {
+    if (here > 0.85 && here >= (correlation[lag - 1] ?? 0) && here >= (correlation[lag + 1] ?? 0)) {
       best = lag;
       break;
     }
@@ -63,39 +70,54 @@ export function centsFromTarget(hz: number, target: number): number {
 export type Listening =
   | { kind: "sung"; hz: number }
   | { kind: "silent" }
+  | { kind: "nosignal" }
   | { kind: "blocked" }
   | { kind: "unsupported" };
 
 /** Listens (to the media devices of the browser, handed over by the component) until the learner has held one tone steadily, or for a few seconds, then lets go of the microphone. */
 export async function listen(
   devices: MediaDevices | undefined,
-  onPitch?: (hz: number | null) => void,
+  onPitch?: (hz: number | null, loudness: number) => void,
   /** With it, listening goes on (until the time is up) while the tone is not accepted: the learner may glide. */
   accept?: (hz: number) => boolean,
 ): Promise<Listening> {
   if (devices?.getUserMedia === undefined) return { kind: "unsupported" };
+  // The same context as for the tones, taken while the press that asked for it is still running: on iOS Safari a second
+  // context gets no sound, and a context that is not resumed in a press stays silent.
+  const context = audioContext();
   let stream: MediaStream;
   try {
     stream = await devices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      audio: { echoCancellation: false, noiseSuppression: false },
     });
   } catch {
     return { kind: "blocked" };
   }
-  const context = new AudioContext();
+  let source: MediaStreamAudioSourceNode | undefined;
   try {
+    // Safari starts a new context suspended and lets it run only after a resume; without it the analyser stays silent.
+    await context.resume();
     const analyser = context.createAnalyser();
     analyser.fftSize = 4096;
-    context.createMediaStreamSource(stream).connect(analyser);
+    // Safari drops a source nobody refers to (then only silence arrives) and pulls the analyser only when it leads to
+    // the output; the gain of 0 keeps the learner's voice out of the speaker.
+    source = context.createMediaStreamSource(stream);
+    const mute = context.createGain();
+    mute.gain.value = 0;
+    source.connect(analyser);
+    analyser.connect(mute).connect(context.destination);
     const samples = new Float32Array(analyser.fftSize);
     const recent: number[] = [];
     let latest: number | null = null;
+    let loudest = 0;
     const end = performance.now() + LISTEN_SECONDS * 1000;
     while (performance.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       analyser.getFloatTimeDomainData(samples);
+      const loudness = level(samples);
+      loudest = Math.max(loudest, loudness);
       const hz = detectPitch(samples, context.sampleRate);
-      onPitch?.(hz);
+      onPitch?.(hz, loudness);
       if (hz !== null) latest = hz;
       if (hz !== null && accept !== undefined && !accept(hz)) {
         recent.length = 0;
@@ -110,9 +132,12 @@ export async function listen(
         return { kind: "sung", hz: sorted[sorted.length >> 1] ?? hz ?? 0 };
       }
     }
-    return latest !== null && accept !== undefined ? { kind: "sung", hz: latest } : { kind: "silent" };
+    return latest !== null && accept !== undefined
+      ? { kind: "sung", hz: latest }
+      : { kind: loudest < QUIET / 4 ? "nosignal" : "silent" };
   } finally {
+    source?.disconnect();
     for (const track of stream.getTracks()) track.stop();
-    void context.close();
+    void context.resume();
   }
 }

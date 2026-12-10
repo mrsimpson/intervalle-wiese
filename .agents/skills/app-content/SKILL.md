@@ -135,3 +135,9 @@ Wording as in the map; do not reword.
 - After a miss the learner can hear their own tone (kept in memory only) and the target tone (not the interval), and
   retry the same task (`retry` action) with a live tone display: a needle for the sung tone, a green zone for the hit.
   Listening goes on up to 8 s until the tone sits in the zone.
+- iOS Safari: tones and microphone share one audio context (`audioContext()` in `src/ui/audio.ts`), taken and resumed
+  in the press that starts listening (a second context is silent, a suspended one delivers only silence); the
+  microphone source is kept in a variable and leads through a gain of 0 to the output (Safari drops it otherwise); the device's automatic gain stays on and
+  the quiet threshold is low. When no signal arrives at all, `mic.nosignal` says so.
+- While listening, a level bar shows the loudness and whether a clear tone is heard (also in the first try, without the
+  target needle). A button that cannot be pressed yet says why in its text ("Jetzt singen (erst den Ton anhören)").

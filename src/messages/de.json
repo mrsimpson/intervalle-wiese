@@ -113,5 +113,10 @@
   "meterLow": "tiefer",
   "meterHigh": "höher",
   "meterHit": "Getroffen! Halte den Ton.",
-  "meterNone": "Singe einen Ton …"
+  "meterNone": "Singe einen Ton …",
+  "mic.nosignal": "Vom Mikrofon kommt kein Ton an. Prüfe, ob das Mikrofon für diese Seite erlaubt ist und nicht von einer anderen App benutzt wird, und lade die Seite neu.",
+  "singFirstButton": "Jetzt singen (erst den Ton anhören)",
+  "levelTone": "Ton erkannt",
+  "levelNoise": "Ich höre dich, aber noch keinen klaren Ton",
+  "levelNothing": "Ich höre noch nichts"
 }
