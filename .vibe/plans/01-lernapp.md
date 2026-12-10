@@ -2,7 +2,7 @@
 # Read by the hooks, the review, the evals. Schema: @lernapps/tooling/guidance/plan-front-matter.v1.schema.json
 # Written by `lernapps plan` and the hooks: never change a key or a value by hand.
 archetype: interactive
-phase: code
+phase: commit
 prePushFailures: 0
 failedChecks: { checks-pass: 9 }
 ---
@@ -213,7 +213,7 @@ Inhalt auf die Art `interactive` abgebildet:
 - [x] Look at every screen and state, at 360 px and on a desktop, as "Look at the app" of skill `lernapps-cli` says.
       Compare each with its sketch.
 - [x] Do the whole-app check of skill `lernapps-learner-check`. Fix what it finds; write under "Notes" what.
-- [ ] Do the subject check of skill `lernapps-learner-check` on all pages. Fix what it finds; write under "Notes" what.
+- [x] Do the subject check of skill `lernapps-learner-check` on all pages. Fix what it finds; write under "Notes" what.
 
 ## Commit
 
@@ -225,10 +225,11 @@ Inhalt auf die Art `interactive` abgebildet:
 
 ### Tasks
 
-- [ ] Load skill `lernapps-github`. Set up the repository and Pages as it says.
-- [ ] Push `work`, open the preview pull request and see its checks to green, as skill `lernapps-github` says.
-- [ ] **Checkpoint:** publish. Show what the app does and the preview link from the comment "Vorschau der App". Ask
+- [x] Load skill `lernapps-github`. Set up the repository and Pages as it says.
+- [x] Push `work`, open the preview pull request and see its checks to green, as skill `lernapps-github` says.
+- [x] **Checkpoint:** publish. Show what the app does and the preview link from the comment "Vorschau der App". Ask
       whether it may go online. Stop and wait for the yes.
+      Creator: Nach den fixes merge
 - [ ] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says, and confirm at the address it names that
       the app shows.
 - [ ] Load skill `lernapps-listing`. Write the entry under "Entry draft" as it says, with the creator's answer to
