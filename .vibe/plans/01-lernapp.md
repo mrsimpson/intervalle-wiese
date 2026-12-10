@@ -4,7 +4,7 @@
 archetype: interactive
 phase: code
 prePushFailures: 0
-failedChecks: { checks-pass: 2 }
+failedChecks: { checks-pass: 5 }
 ---
 
 # Plan: lernapp, first version
@@ -57,6 +57,7 @@ Umfang: Drin: Intervalle von Prime bis Oktave (Halbtöne 0-12: Prime, kleine/gro
 Lerner-Check der Musterseite (selbst im Browser bei 360 px und 1280 px, ohne Unteragent): Alle drei Antworten sind erst nach "Anhören" wählbar; falsche Antwort zeigt Hinweis mit Verwechslung und zwei Vergleichs-Knöpfen; "Weiter" setzt den Fokus auf "Anhören"; kein Seitenüberlauf, keine Konsolenfehler. Gefunden und behoben: Knospen sahen aus wie Stecknadeln (jetzt Knospe mit Blatt); Antworten waren nach dem Antworten grau wie gesperrt (nur noch vor dem Anhören gedämpft); die richtige Antwort war nur durch Farbe markiert (jetzt zusätzlich "✓"); Knöpfe waren blau statt im Blumen-Grün (jetzt grün). Ob die Töne tatsächlich zu hören sind, konnte ich im Test-Browser ohne Lautsprecher nicht prüfen (kein Fehler beim Abspielen).
 Fach-Check der Musterseite (selbst, ohne Unteragent): Schritt = 1 oder 2 Halbtöne (Sekunde), Sprung = ab 3 Halbtönen (Terz und größer), gleicher Ton = 0; stimmt mit der Halbton-Tabelle der Wikipedia-Seite und der Karte überein. Die Aufgaben sind Erkennen nach Gehör (nicht Wiederholen von Wissen); die falschen Antworten sind echte Verwechslungen. Anteil über das Wiederholen hinaus: Hörschulung, daher nicht als Anwenden gezählt; die Beete werden schwerer (mehr Antworten, feinere Unterschiede).
 Überarbeitung der Musterseite nach der Rückmeldung des Erstellers ("Beschriftung 'eine Blume blüht' brauchen wir nicht", "Klick auf Weiter automatisch", "unterschiedliche Blüten wie ein Bouquet, Feuerwerks-Animation, von oben öffnend, je schwieriger spektakulärer"): Keine Beschriftung bei richtiger Antwort (nur für Screenreader "Richtig!"); nach einer richtigen Antwort kommt die nächste Aufgabe nach 1,6 s von selbst (Tick im Kern); nach einer falschen Antwort bleibt "Weiter" (guess: der Hinweis und das Vergleichs-Hören brauchen Zeit); das Bouquet wird von oben in SVG gezeichnet, jede richtige Antwort lässt eine Blüte wie ein Feuerwerk aufgehen (Blitz, Ring, Blütenblätter), Blüten je Beet in `src/data/blossoms.ts`. Offen: "Wiese als Hintergrund speichern" (Frage an den Ersteller).
+Entscheidung nach dem Checkpoint der Musterseite (der Ersteller antwortete "ja, so den Rest bauen" und ließ die Frage zur Wiese offen): Die Wiese wird beides (guess): die gewonnenen Blüten bleiben auf dem Gerät erhalten und wachsen zu einer Wiese von oben (höchstens 90 Blüten, die ältesten fallen weg), und ein Knopf speichert die Wiese als Bild (PNG), das sich als Hintergrund nutzen lässt. Nach einer falschen Antwort bleibt "Weiter" (guess).
 Übungsmuster (Fach Musik hat keine eigene Referenz; nächstes: Fremdsprachen, Hören): Lernende erkennen (Muster "assign, name, recognise"): Sie hören zwei Töne und wählen das Intervall aus Dingen derselben Art. Die Töne kommen aus dem Browser; jede falsche Wahl hat einen Hinweis mit der Verwechslung (Gehörbildung statt Theorie). Singlevel: hören, singen, Tonhöhe vergleichen. Die Töne werden bei jeder Runde neu gezogen (Seed).
 
 ## Explore
@@ -194,9 +195,10 @@ Inhalt auf die Art `interactive` abgebildet:
 <!-- tasks: pattern (2 added): the one page or screen that is the pattern for the others -->
 - [x] Load skill `lernapps-learner-check` and do its learner check on the pattern page. Fix what it finds.
 - [x] Do the subject check of skill `lernapps-learner-check` on the pattern page. Fix what it finds.
-- [ ] **Checkpoint:** the pattern page. Show the creator the page and ask whether the others may follow it. Stop
+- [x] **Checkpoint:** the pattern page. Show the creator the page and ask whether the others may follow it. Stop
       and wait. A change: change the pattern first.
-- [ ] Beet-Übersicht und Startseite: zeigt die Beete mit Blüten und was geöffnet ist, Lernstand auf dem Gerät speichern; die statische Startseite erklärt, was geübt wird, für wen und wie man beginnt.
+      Creator: ja, so den Rest bauen
+- [x] Beet-Übersicht und Startseite: zeigt die Beete mit Blüten und was geöffnet ist, Lernstand auf dem Gerät speichern; die statische Startseite erklärt, was geübt wird, für wen und wie man beginnt.
 - [ ] Beet 2: bekannte Intervalle von Prime bis Oktave (rein, groß, klein), aufwärts und abwärts; zeigt die Verwechslungshinweise für Quarte/Quinte und große/kleine Terz.
 - [ ] Beet 3: alle Intervalle inkl. übermäßig und vermindert (Tritonus); zeigt die Halbton-Hilfe und die Herausforderung.
 - [ ] Beet Singen: Mikrofon im Browser prüfen (nichts speichern oder senden); trägt es, Singrunde mit Rückmeldung zu hoch/zu tief/getroffen, sonst Beet entfällt und der Plan hält fest, warum.

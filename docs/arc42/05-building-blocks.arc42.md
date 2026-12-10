@@ -780,7 +780,7 @@ protocol: Vue props and events
 
 ### Garden component
 
-Shows the Beet, the bouquet, the answers and the feedback with the hint. It turns presses into inputs for the core,
+Shows the meadow with the list of Beete, or a Beet with the bouquet, the answers and the feedback with the hint, and keeps what the learner won on the device. It turns presses into inputs for the core,
 plays the tones through the tone player and announces the result. It keeps no game state.
 
 ```arc42
@@ -789,7 +789,7 @@ id: bb-garden
 title: Garden component
 technology: Vue single-file component
 parent: bb-interactive-ui
-requires: if-a11y, if-translator, if-messages, if-audio, if-bouquet
+requires: if-a11y, if-translator, if-messages, if-audio, if-bouquet, if-meadow-image, if-device-storage, if-interactive-data
 path: src/ui/App.vue
 :::
 ```
@@ -820,6 +820,35 @@ title: Bouquet props (bouquet, label)
 provider: bb-bouquet
 protocol: Vue props
 path: src/ui/Bouquet.vue
+:::
+```
+
+### Meadow picture
+
+Draws the meadow of all blossoms won so far as a PNG on an offscreen canvas, so that the learner can keep it, for
+example as a background. Nothing is sent anywhere.
+
+```arc42
+:::building-block
+id: bb-meadow-image
+title: Meadow picture
+technology: TypeScript, canvas
+parent: bb-interactive-ui
+path: src/ui/meadow-image.ts
+:::
+```
+
+#### Meadow picture interface
+
+The garden component asks for the picture when the learner presses the save button.
+
+```arc42
+:::interface
+id: if-meadow-image
+title: meadowImage(blooms, size)
+provider: bb-meadow-image
+protocol: TypeScript function call
+path: src/ui/meadow-image.ts
 :::
 ```
 
@@ -865,8 +894,12 @@ flowchart TB
     subgraph bb-interactive-ui["UI"]
         bb-garden["Garden component"]
         bb-bouquet["Bouquet component"]
+        bb-meadow-image["Meadow picture"]
         bb-audio["Tone player"]
     end
+    bb-tooling["Tooling helpers"]
+    bb-garden -->|"if-meadow-image"| bb-meadow-image
+    bb-garden -->|"if-device-storage"| bb-tooling
     bb-garden -->|"if-bouquet"| bb-bouquet
     bb-garden -->|"if-audio"| bb-audio
 ```

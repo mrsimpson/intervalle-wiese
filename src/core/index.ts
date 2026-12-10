@@ -6,6 +6,12 @@
 import type { Input } from "@lernapps/app-templates/interactive";
 import { LEVELS, type Direction, type Level } from "../data/levels.ts";
 
+/** The route of the overview: the meadow of all blossoms won so far, and the Beete. */
+export const MEADOW_ROUTE = "wiese";
+
+/** The most blossoms the meadow keeps; when more are won, the oldest fall away. */
+export const MEADOW_MAX = 90;
+
 /** How long a right answer stays on screen before the next task, in milliseconds: the time a blossom needs to open. */
 export const AUTO_NEXT_MS = 1600;
 
@@ -27,9 +33,23 @@ export interface Bloom {
   turn: number;
 }
 
+/** A blossom of the meadow: what the device keeps of a right answer (its place comes from its number). */
+export interface MeadowBloom {
+  kind: string;
+  turn: number;
+}
+
 export interface State {
   seed: number;
   route: string;
+  /** "wiese" for the overview, "round" for a Beet. */
+  view: "wiese" | "round";
+  /** The blossoms won so far, from earlier visits too, oldest first; the device keeps them (the UI restores them). */
+  meadow: MeadowBloom[];
+  /** The routes of the Beete that have been filled once. */
+  completed: string[];
+  /** The Beet is not open yet: the Beet before it has not been filled. */
+  locked: boolean;
   /** The state of the random generator; every draw moves it on. */
   rng: number;
   task: Task;
@@ -105,12 +125,16 @@ function bloom(level: Level, index: number, rng: number): { bloom: Bloom; rng: n
   return { bloom: { kind: kind.item, ...place(index), turn: Math.round(turn.value * 360) }, rng: turn.rng };
 }
 
-export function start(seed: number, route: string = LEVELS[0]?.route ?? ""): State {
-  const level = levelOf(route);
+export function start(seed: number, route: string = MEADOW_ROUTE): State {
+  const level = levelOf(route === MEADOW_ROUTE ? (LEVELS[0]?.route ?? "") : route);
   const first = draw(level, seed | 0);
   return {
     seed,
-    route: level.route,
+    route: route === MEADOW_ROUTE ? MEADOW_ROUTE : level.route,
+    view: route === MEADOW_ROUTE ? "wiese" : "round",
+    meadow: [],
+    completed: [],
+    locked: route !== MEADOW_ROUTE && level.opensAfter !== null,
     rng: first.rng,
     task: first.task,
     heard: false,
@@ -130,8 +154,40 @@ function advance(state: State): State {
   return { ...state, rng: drawn.rng, task: drawn.task, heard: false, chosen: null, result: "open", wait: 0 };
 }
 
+/** Whether `value` is a list of blossoms as the device keeps them. */
+function isMeadow(value: unknown): value is MeadowBloom[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as MeadowBloom).kind === "string" &&
+        typeof (item as MeadowBloom).turn === "number",
+    )
+  );
+}
+
+/** The state after the UI restored what the device kept: the meadow and the Beete filled earlier. */
+function restore(state: State, value: unknown): State {
+  if (typeof value !== "object" || value === null) return state;
+  const { meadow, completed } = value as { meadow?: unknown; completed?: unknown };
+  if (!isMeadow(meadow) || !Array.isArray(completed) || !completed.every((route) => typeof route === "string")) {
+    return state;
+  }
+  const level = levelOf(state.route);
+  return {
+    ...state,
+    meadow: meadow.slice(-MEADOW_MAX),
+    completed: completed as string[],
+    locked: state.view === "round" && level.opensAfter !== null && !completed.includes(level.opensAfter),
+  };
+}
+
 export function step(state: State, input: Input): State {
   if (input.kind !== "action") return state;
+  if (input.name === "restore") return restore(state, input.value);
+  if (state.view !== "round" || state.locked) return state;
   const level = levelOf(state.route);
   if (input.name === "heard") return state.heard ? state : { ...state, heard: true };
   if (input.name === "answer") {
@@ -141,19 +197,24 @@ export function step(state: State, input: Input): State {
     if (chosen !== state.task.correct) return { ...state, chosen, result: "wrong" };
     const grown = bloom(level, state.bouquet.length, state.rng);
     const bouquet = [...state.bouquet, grown.bloom];
+    const done = bouquet.length >= state.bloomsNeeded;
     return {
       ...state,
       chosen,
       result: "right",
       bouquet,
       blooms: bouquet.length,
+      meadow: [...state.meadow, { kind: grown.bloom.kind, turn: grown.bloom.turn }].slice(-MEADOW_MAX),
+      completed: done && !state.completed.includes(state.route) ? [...state.completed, state.route] : state.completed,
       rng: grown.rng,
       wait: 0,
-      done: bouquet.length >= state.bloomsNeeded,
+      done,
     };
   }
   if (input.name === "next") return state.result === "open" || state.done ? state : advance(state);
-  if (input.name === "again") return state.done ? start(state.rng, state.route) : state;
+  if (input.name === "again") {
+    return state.done ? { ...start(state.rng, state.route), meadow: state.meadow, completed: state.completed } : state;
+  }
   return state;
 }
 
@@ -162,4 +223,23 @@ export function tick(state: State, dt: number): State {
   if (state.result !== "right" || state.done) return state;
   const wait = state.wait + dt;
   return wait >= AUTO_NEXT_MS ? advance(state) : { ...state, wait };
+}
+
+/** The blossoms of the meadow with their places, and the side of the square meadow that holds them all. */
+export function layoutMeadow(meadow: readonly MeadowBloom[]): { size: number; blooms: Bloom[] } {
+  const reach = 9 * Math.sqrt(meadow.length + 0.5) + 14;
+  const size = Math.max(100, Math.ceil(2 * reach));
+  const shift = size / 2 - 50;
+  return {
+    size,
+    blooms: meadow.map((item, index) => {
+      const spot = place(index);
+      return {
+        kind: item.kind,
+        turn: item.turn,
+        x: Math.round((spot.x + shift) * 10) / 10,
+        y: Math.round((spot.y + shift) * 10) / 10,
+      };
+    }),
+  };
 }

@@ -5,19 +5,24 @@
 import type { Bloom } from "../core/index.ts";
 import { blossomOf } from "../data/blossoms.ts";
 
-defineProps<{ bouquet: readonly Bloom[]; label: string }>();
+withDefaults(defineProps<{ bouquet: readonly Bloom[]; label: string; size?: number; animate?: boolean }>(), {
+  size: 100,
+  animate: true,
+});
 
 /** The angle of petal `index` of a ring of `count` petals, in degrees. */
 const angle = (index: number, count: number): number => (index * 360) / count;
 </script>
 
 <template>
-  <svg class="bouquet" viewBox="0 0 100 100" role="img" :aria-label="label">
-    <rect width="100" height="100" class="meadow" />
-    <circle cx="18" cy="22" r="14" class="patch" />
-    <circle cx="82" cy="30" r="18" class="patch" />
-    <circle cx="30" cy="84" r="16" class="patch" />
-    <circle cx="80" cy="80" r="12" class="patch" />
+  <svg class="bouquet" :class="{ still: !animate }" :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="label">
+    <rect :width="size" :height="size" class="meadow" />
+    <g :transform="`scale(${size / 100})`">
+      <circle cx="18" cy="22" r="14" class="patch" />
+      <circle cx="82" cy="30" r="18" class="patch" />
+      <circle cx="30" cy="84" r="16" class="patch" />
+      <circle cx="80" cy="80" r="12" class="patch" />
+    </g>
     <g
       v-for="(bloom, index) in bouquet"
       :key="index"
@@ -153,5 +158,15 @@ const angle = (index: number, count: number): number => (index * 360) / count;
   .ring {
     display: none;
   }
+}
+
+.still .petal,
+.still .heart {
+  animation: none;
+}
+
+.still .flash,
+.still .ring {
+  display: none;
 }
 </style>

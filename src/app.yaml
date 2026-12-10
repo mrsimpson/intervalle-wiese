@@ -6,12 +6,16 @@ description: |
 howto: |
   - Tippe auf „Anhören“. Erst dann erklingen die zwei Töne.
   - Wähle, wie der zweite Ton zum ersten liegt.
-  - Eine richtige Antwort lässt eine Blume blühen. Sind alle Blumen offen, ist das Beet voll.
+  - Eine richtige Antwort lässt eine Blüte aufgehen. Sind alle Blüten offen, ist das Beet voll.
+  - Alle Blüten, die du gewinnst, bleiben auf deinem Gerät und wachsen zu deiner Wiese. Du kannst sie als Bild speichern.
   - Bei einer falschen Antwort sagt dir die App, womit du es verwechselt hast, und du kannst beides vergleichen.
 competencies:
   - Ich kann hören und beschreiben, ob eine Melodie einen Ton wiederholt, in Schritten geht oder springt.
 languages: [de]
 routes:
+  - id: wiese
+    title: Meine Wiese
+    description: Alle Blüten, die du gewonnen hast, und die Beete
   - id: beet-1
     title: Beet 1
     description: Gleicher Ton, Schritt oder Sprung

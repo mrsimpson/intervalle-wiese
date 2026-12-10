@@ -27,6 +27,10 @@ Wording as in the map; do not reword.
   Intervalle bis zur Oktave genau bestimmen: rein, groß oder klein." (route `beet-2`)
 - Beet 3 `intervalle-erkennen-singen` (band 9-10, challenge): "Ich kann alle Intervalle bis zur Oktave hören,
   benennen und singen, auch übermäßige und verminderte." (route `beet-3`; the singing part is Beet Singen)
+- The overview (route `wiese`, the first route) shows the meadow of all blossoms won (up to 90, oldest fall away; kept on
+  the device under the key `garden` of `createStorage("intervall-garten")`) with the list of Beete and their status
+  (offen, geschafft, noch zu), and a button that saves the meadow as a PNG (`src/ui/meadow-image.ts`). A Beet opens
+  when the Beet before it (`opensAfter` in `src/data/levels.ts`) has been filled once.
 - Beet Singen (after Beet 1-3, only if the microphone works in the browser): part of
   `intervalle-erkennen-singen`; prerequisite `zielton-singen` (strand `gesang-instrumentalspiel`). Route
   `beet-singen`.
@@ -101,4 +105,7 @@ Wording as in the map; do not reword.
 
 ## Rules learned from mistakes
 
-None yet.
+- A `watch` whose getter returns an array (`() => [a, b]`) fires on every new state object, so every tick: it announced
+  again and again, and with `restore` it looped. Watch several values as `watch([() => a, () => b], …)`.
+- The UI restores what the device kept with the action `restore`; the core never touches storage. Only a non-empty
+  meadow is saved, so that the empty state of a new route never overwrites the kept one.

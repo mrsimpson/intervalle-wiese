@@ -23,5 +23,19 @@
   "compareTask": "So klang die Aufgabe",
   "next": "Weiter",
   "done": "Das Beet ist voll! Alle {needed} Blumen blühen.",
-  "again": "Noch einmal spielen"
+  "again": "Noch einmal spielen",
+  "level.wiese": "Meine Wiese",
+  "wiese.title": "Meine Wiese",
+  "wiese.empty": "Deine Wiese ist noch leer. Wähle ein Beet und lass Blüten aufgehen!",
+  "wiese.count": "{count} Blüten auf deiner Wiese",
+  "wiese.label": "Deine Wiese von oben mit {count} Blüten",
+  "wiese.beete": "Beete",
+  "status.open": "offen",
+  "status.locked": "noch zu: fülle zuerst {beet}",
+  "status.done": "geschafft ✓",
+  "locked": "Dieses Beet ist noch zu. Fülle zuerst {beet}.",
+  "save": "Wiese als Bild speichern",
+  "saveHint": "Das Bild passt als Hintergrund für dein Handy oder deinen Computer. Es bleibt auf deinem Gerät.",
+  "saveFailed": "Das Bild konnte nicht erstellt werden.",
+  "toBeet": "Zum Beet"
 }

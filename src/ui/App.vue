@@ -2,18 +2,80 @@
 // A round of the listening game: the Beet, the bouquet (a blossom for each right answer), a button that plays the two tones,
 // the answers, and after an answer the feedback with a hint and buttons to compare. It shows the core's state, emits
 // the actions "heard", "answer", "next" and "again", and plays the tones itself (src/ui/audio.ts).
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { announce } from "@lernapps/tooling/a11y";
+import { createStorage } from "@lernapps/tooling/storage";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
-import { levelOf, type State } from "../core/index.ts";
+import { layoutMeadow, levelOf, type MeadowBloom, type State } from "../core/index.ts";
+import { LEVELS } from "../data/levels.ts";
 import { playInterval } from "./audio.ts";
 import Bouquet from "./Bouquet.vue";
+import { meadowImage } from "./meadow-image.ts";
 import de from "../messages/de.json";
 
 const props = defineProps<{ state: State; lang: string }>();
 const emit = defineEmits<{ input: [input: Input] }>();
 const t = translator(de as Record<string, string>);
+
+/** What the device keeps: the meadow and the Beete filled so far (rule storage-through-wrapper). */
+interface Saved {
+  meadow: MeadowBloom[];
+  completed: string[];
+}
+const storage = createStorage("intervall-garten");
+const isSaved = (value: unknown): value is Saved =>
+  typeof value === "object" &&
+  value !== null &&
+  Array.isArray((value as Saved).meadow) &&
+  Array.isArray((value as Saved).completed);
+
+/** Hands the core what the device kept; called when the page starts and when the Beet changes. */
+function restore(): void {
+  const saved = storage.load("garden", isSaved);
+  if (saved !== undefined)
+    emit("input", {
+      kind: "action",
+      name: "restore",
+      value: { meadow: saved.meadow.map(({ kind, turn }) => ({ kind, turn })), completed: saved.completed },
+    });
+}
+onMounted(restore);
+watch([() => props.state.route, () => props.state.seed], restore);
+// Only a meadow with blossoms is saved: a fresh state of a new Beet is empty until the core has restored the kept one.
+watch([() => props.state.meadow, () => props.state.completed], ([meadow, completed]) => {
+  if (meadow.length > 0 || completed.length > 0) storage.save("garden", { meadow, completed });
+});
+
+const layout = computed(() => layoutMeadow(props.state.meadow));
+const beete = computed(() =>
+  LEVELS.map((entry) => {
+    const done = props.state.completed.includes(entry.route);
+    const locked = entry.opensAfter !== null && !props.state.completed.includes(entry.opensAfter);
+    return { route: entry.route, done, locked, before: entry.opensAfter };
+  }),
+);
+const lockedBy = computed(() => {
+  const before = levelOf(props.state.route).opensAfter;
+  return before === null ? "" : (t(`level.${before}`).split(" · ")[0] ?? "");
+});
+
+const image = ref("");
+const link = ref<HTMLAnchorElement | null>(null);
+const saveFailed = ref(false);
+/** Draws the meadow as a picture and hands it to the learner as a download. */
+async function saveImage(): Promise<void> {
+  saveFailed.value = false;
+  try {
+    const picture = await meadowImage(layout.value.blooms, layout.value.size);
+    if (image.value !== "") URL.revokeObjectURL(image.value);
+    image.value = URL.createObjectURL(picture);
+    await nextTick();
+    link.value?.click();
+  } catch {
+    saveFailed.value = true;
+  }
+}
 
 const level = computed(() => levelOf(props.state.route));
 const playButton = ref<HTMLButtonElement | null>(null);
@@ -38,15 +100,12 @@ function answer(id: string): void {
   emit("input", { kind: "action", name: "answer", value: id });
 }
 
-watch(
-  () => [props.state.result, props.state.blooms, props.state.done] as const,
-  () => {
-    const { state } = props;
-    if (state.done) announce(t("done", { needed: state.bloomsNeeded }));
-    else if (state.result === "right") announce(t("right"));
-    else if (state.result === "wrong") announce(`${t("wrong", { answer: correctName.value })} ${hint.value}`);
-  },
-);
+watch([() => props.state.result, () => props.state.blooms, () => props.state.done], () => {
+  const { state } = props;
+  if (state.done) announce(t("done", { needed: state.bloomsNeeded }));
+  else if (state.result === "right") announce(t("right"));
+  else if (state.result === "wrong") announce(`${t("wrong", { answer: correctName.value })} ${hint.value}`);
+});
 
 watch(
   () => props.state.task,
@@ -58,7 +117,54 @@ watch(
 </script>
 
 <template>
-  <section class="garden" :aria-label="t('app')">
+  <section v-if="state.view === 'wiese'" class="garden" :aria-label="t('app')">
+    <h2 class="beet">{{ t("wiese.title") }}</h2>
+    <p v-if="state.meadow.length === 0" class="note">{{ t("wiese.empty") }}</p>
+    <Bouquet
+      v-else
+      :bouquet="layout.blooms"
+      :size="layout.size"
+      :animate="false"
+      :label="t('wiese.label', { count: state.meadow.length })"
+    />
+    <p v-if="state.meadow.length > 0" class="count">{{ t("wiese.count", { count: state.meadow.length }) }}</p>
+    <h3 class="beete">{{ t("wiese.beete") }}</h3>
+    <ul class="beete-list">
+      <li v-for="entry in beete" :key="entry.route">
+        <a :href="`#${entry.route}`">{{ t(`level.${entry.route}`) }}</a>
+        <span class="status">
+          {{
+            entry.done
+              ? t("status.done")
+              : entry.locked
+                ? t("status.locked", { beet: t(`level.${entry.before ?? ""}`).split(" · ")[0] ?? "" })
+                : t("status.open")
+          }}
+        </span>
+      </li>
+    </ul>
+    <template v-if="state.meadow.length > 0">
+      <button type="button" class="primary save" @click="saveImage">{{ t("save") }}</button>
+      <p class="note">{{ t("saveHint") }}</p>
+      <p v-if="saveFailed" class="note" role="alert">{{ t("saveFailed") }}</p>
+      <a
+        ref="link"
+        :href="image"
+        download="intervall-garten-wiese.png"
+        class="hidden-link"
+        tabindex="-1"
+        aria-hidden="true"
+      ></a>
+    </template>
+  </section>
+
+  <section v-else-if="state.locked" class="garden" :aria-label="t('app')">
+    <h2 class="beet">{{ t(`level.${state.route}`) }}</h2>
+    <p class="result">{{ t("locked", { beet: lockedBy }) }}</p>
+    <a href="#wiese">{{ t("level.wiese") }}</a>
+  </section>
+
+  <section v-else class="garden" :aria-label="t('app')">
     <h2 class="beet">{{ t(`level.${state.route}`) }}</h2>
 
     <Bouquet :bouquet="state.bouquet" :label="t('blooms', { blooms: state.blooms, needed: state.bloomsNeeded })" />
@@ -226,5 +332,32 @@ button:disabled {
 .result {
   margin: 1rem 0;
   font-weight: 700;
+}
+
+.beete {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.beete-list {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.status {
+  margin-left: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.save {
+  width: 100%;
+}
+
+.hidden-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 </style>

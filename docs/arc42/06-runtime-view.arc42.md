@@ -163,4 +163,19 @@ involves: bb-garden, bb-bouquet, bb-audio, bb-round-logic
 :::
 ```
 
+## Keeping and saving the meadow
+
+When the app page opens, the garden component reads what the device kept (the blossoms won earlier and the Beete
+filled) through the storage wrapper and hands it to the round logic. Each right answer adds a blossom to the meadow, and
+the garden component keeps the meadow again. On the overview the learner can save the meadow as a picture.
+
+```arc42
+:::runtime-scenario
+id: scenario-keep-meadow
+title: Keeping and saving the meadow
+trigger: The learner opens the app page, wins a blossom or presses the save button
+involves: bb-garden, bb-meadow-image, bb-round-logic, bb-tooling
+:::
+```
+
 <!-- app: end -->

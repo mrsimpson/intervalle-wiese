@@ -13,6 +13,8 @@ export interface Answer {
 
 export interface Level {
   readonly route: string;
+  /** The route of the Beet that must be full before this one opens; null for the first Beet. */
+  readonly opensAfter: string | null;
   /** The competency ids of the learning map that the Beet practises. */
   readonly competencies: readonly string[];
   readonly answers: readonly Answer[];
@@ -28,6 +30,7 @@ export interface Level {
 export const LEVELS: readonly Level[] = [
   {
     route: "beet-1",
+    opensAfter: null,
     competencies: ["intervall-hoeren"],
     answers: [
       { id: "gleich", halftones: [0], example: 0 },
