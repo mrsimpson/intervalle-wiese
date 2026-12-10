@@ -181,9 +181,9 @@ Inhalt auf die Art `interactive` abgebildet:
 
 ### Tasks
 
-- [ ] Load skill `lernapps-cli`. Create the app as its section "Create" says:
+- [x] Load skill `lernapps-cli`. Create the app as its section "Create" says:
       `npx --no -- lernapps create --archetype interactive`.
-- [ ] Fill the content guide `.agents/skills/app-content/SKILL.md` from "Notes" and "Content method": every heading,
+- [x] Fill the content guide `.agents/skills/app-content/SKILL.md` from "Notes" and "Content method": every heading,
       no "FILL IN" left. Commit it before any content.
 - [ ] Load skill `lernapps-interactive`.
 - [ ] Beet 1 als Musterseite: eine vollständige Runde (Anhören, Antwort wählen, Blume blüht, Hinweis mit Vergleichs-Hören nach einem Fehler), Töne per Web Audio erst nach Klick; zeigt das Aussehen, die Texte und den Ablauf für alle Beete.

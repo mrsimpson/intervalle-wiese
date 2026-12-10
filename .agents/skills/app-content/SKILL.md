@@ -1,63 +1,92 @@
 ---
 name: app-content
-description: Use for any content work in this app - researching, writing, extending, correcting or reviewing its competencies, chapters, pages, rounds, questions, exercises, figures, terms or sources. This app's own content decisions; they take precedence over the generic lernapps content skills. Load it before you change any content.
+description: Use for any content work in this app - researching, writing, extending, correcting or reviewing its competencies, levels (Beete), rounds, tasks, hints, terms or sources. This app's own content decisions; they take precedence over the generic lernapps content skills. Load it before you change any content.
 ---
 
 # Content guide of this app
 
-<!--
-Skeleton. Delete this comment when you fill the guide.
-- When: after the plan is confirmed, before any content. Replace every placeholder comment below; none may remain
-  (`lernapps check`, rule app-content-guide, fails once the plan is in Commit).
-- Keep the headings.
-- Concrete, for an agent without your conversation: files, ids, data files, one example.
-  - No: "Use varied exercises with figures where they help."
-  - Yes: "Every page ends with section `uebung`: one `generated` exercise of pattern 'Ohmsches Gesetz' from
-    `src/data/widerstaende.yaml`, one `matching` of symbols and parts."
-- Content decision changes → update this file in the same commit.
-- Public: no personal data, no goals of one learner.
--->
+A listening game about musical intervals for Klasse 7/8 (Musik). Learners hear two tones and choose the interval.
+A right answer lets a flower bloom and gives a Blüte (point). Enough Blüten fill a Beet (level) and open the next.
+Theme: blooming flowers. Model for the game feel: Typonaut (https://lernapps.net/apps/typonaut/), without space.
 
 ## Curriculum
 
-<!-- FILL IN: Land, Schulform, Jahrgang; orientation (Lehrplan: document, issuer, year, address, page and unit per
-part; welcome, not required); where the creator's material differs, and which one the app follows. -->
+- Subject Musik, Klasse 7/8, Mittelstufe. Learners already know intervals by name.
+- No Lehrplan: the content follows the learning map Musik (https://lernapps.net/apps/map/musik.json, a draft),
+  strand `tonhoehe-harmonik`. Orientation band 7-8, base from band 5-6, one challenge from band 9-10.
+- No material of the creator.
 
 ## Competencies
 
-<!-- FILL IN: every competency as "Ich kann …", grouped by chapter; per competency: page or round (file, id),
-exercise ids. -->
+Wording as in the map; do not reword.
+
+- Beet 1 `intervall-hoeren`: "Ich kann hören und beschreiben, ob eine Melodie einen Ton wiederholt, in Schritten
+  geht oder springt." (route `beet-1`)
+- Beet 2 (recap, also practised by the app `musik-tonhoehe-harmonik`) `intervall-benennen`: "Ich kann den Abstand
+  zwischen zwei Tönen abzählen und mit dem Namen des Intervalls benennen." and `intervall-qualitaet`: "Ich kann
+  Intervalle bis zur Oktave genau bestimmen: rein, groß oder klein." (route `beet-2`)
+- Beet 3 `intervalle-erkennen-singen` (band 9-10, challenge): "Ich kann alle Intervalle bis zur Oktave hören,
+  benennen und singen, auch übermäßige und verminderte." (route `beet-3`; the singing part is Beet Singen)
+- Beet Singen (after Beet 1-3, only if the microphone works in the browser): part of
+  `intervalle-erkennen-singen`; prerequisite `zielton-singen` (strand `gesang-instrumentalspiel`). Route
+  `beet-singen`.
+- Later: `konsonanz-dissonanz`: "Ich kann konsonante und dissonante Zusammenklänge hören und unterscheiden."
 
 ## Content structure
 
-<!-- FILL IN: how a chapter, page or round is built: sections or question groups in order, ids or titles, what
-each holds; length. -->
+- A Beet is an entry in `src/data/levels.ts`: id, route, name, competency ids, allowed interval ids, direction
+  (up, down, both), number of tasks, Blüten needed to open the next Beet.
+- A round is one task: the core draws a root tone and an interval from the Beet's allowed intervals (seed only), the
+  UI plays the two tones after a click on "Anhören", the learner picks an answer.
+- Right: a flower blooms, one Blüte. Wrong: a hint, then both intervals can be played to compare; no deduction, no
+  time limit.
+- Tone range (guess): listening roots C4 to G4; singing roots A3 to D4, so the target stays singable for children.
+- All learner texts in `src/messages/de.json`, never in code. German only, prepared for a second language.
 
 ## Terminology
 
-<!-- FILL IN: terms used and avoided (why); units, notation; how learners are addressed; glossary terms with
-wording. -->
+- Beet = level; Blüte = point; Intervall; Anhören (play the two tones). Avoided: "Mission", "Level", "Punkte"
+  (use Beet and Blüten; reason: the theme is flowers).
+- Intervall names as in the table below; the Tritonus is named "Tritonus (übermäßige Quarte oder verminderte
+  Quinte)".
+- Learners are addressed with "du".
+- Half steps: prime 0, kleine Sekunde 1, große Sekunde 2, kleine Terz 3, große Terz 4, Quarte 5, Tritonus 6, Quinte 7,
+  kleine Sexte 8, große Sexte 9, kleine Septime 10, große Septime 11, Oktave 12.
 
 ## Exercise patterns
 
-<!-- FILL IN: per pattern: name, competency, archetype form (block or question type, fixed parts, what varies),
-one example (file, id), data file. -->
+- "Hören und wählen" (competencies of Beet 1 to 3): hear two tones, choose one of the names of the Beet's
+  intervals. Fixed: play button, answer buttons, flower. Varies: root tone, interval, direction.
+  Example: heard große Terz, chosen kleine Terz: "Fast! Es war eine große Terz: 4 Halbtöne statt 3." Data:
+  `src/data/intervals.ts` (name, half steps, kind, confusions with message).
+- "Hören und singen" (Beet Singen): hear the target tone, sing it; the microphone estimates the pitch in the browser
+  only; nothing is stored or sent. Feedback: zu hoch, zu tief, getroffen.
+- Every wrong answer has a hint that names the confusion (Quarte/Quinte, große/kleine Terz, aufwärts/abwärts,
+  Tritonus). Hints are in `src/data/intervals.ts` as keys into `src/messages/de.json`.
 
 ## Figures
 
-<!-- FILL IN: figure kinds and images, for what; conventions (colours, labels, units, orientation, sizes); alt
-texts and captions; image origin and licence. -->
+- Own simple SVG drawings: flowers and Beete; no photos; no figures from books, films, games or brands.
+- Colours: clear, calm; flowers pink and yellow, soil and leaves green; no flashing; reduced motion is respected.
+- Every drawing has a text alternative.
+- Sketches of the screens: `.vibe/sketches/`.
 
 ## Sources
 
-<!-- FILL IN: sources linked or relied on (Lehrplan, second explanations, videos, articles), how verified, what
-is left out; the creator's material stays local, never committed. -->
+- Learning map Musik: https://lernapps.net/apps/map/musik.json (opened, verified).
+- Wikipedia "Intervall (Musik)", https://de.wikipedia.org/wiki/Intervall_(Musik): facts only (half steps, rein, groß,
+  klein, Tritonus, übermäßig, vermindert); the licence of the page was not read, no sentences copied.
+- Left out: mnemonic songs (melodies are protected); second sources per competency (little theory in the app).
+- No material of the creator.
 
 ## Adding a chapter or round
 
-<!-- FILL IN: the steps for a new chapter (explainer) or round (quiz), in order, with the files: competencies,
-content, exercises from the patterns, entry topics, check, commit. -->
+1. Add the competency id and its wording from the map to this file.
+2. Add the Beet to `src/data/levels.ts` (allowed intervals, direction, task count, Blüten needed).
+3. Add a new interval or confusion to `src/data/intervals.ts`, with its message key in `src/messages/de.json`.
+4. Add the route to `src/app.yaml` and a playthrough per behaviour to `src/playthroughs/`.
+5. Run `npx --no -- lernapps check`, update this file, commit.
 
 ## Rules learned from mistakes
 
-<!-- FILL IN: one line per rule with the mistake it came from. "None yet." until the first. -->
+None yet.
